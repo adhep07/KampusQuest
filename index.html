@@ -67,6 +67,15 @@
         }
         .xp-toast-anim { animation: floatUpFade 2.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+
         @media print {
             .no-print { display: none !important; }
             body { background: white !important; color: black !important; }
@@ -156,37 +165,26 @@
                     Buat Akun &amp; Mulai
                 </button>
             </form>
-
-            <!-- Demo Account Shortcut -->
-            <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800">
-                <button type="button" onclick="loginAsDemoMahasiswa()" class="w-full py-2 px-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300 transition flex items-center justify-center gap-2">
-                    <i data-lucide="sparkles" class="w-3.5 h-3.5 text-brand-500"></i>
-                    <span>Masuk Cepat dengan Akun Demo Mahasiswa</span>
-                </button>
-            </div>
         </div>
     </div>
 
     <!-- ==================== MAIN WORKSPACE SHELL ==================== -->
     <div id="app-shell" class="hidden min-h-screen flex flex-col">
 
-        <!-- TOP NAVIGATION BAR (Samping Kiri Nama Website: Ikon Menu | Kanan: Notifikasi & Tema) -->
+        <!-- TOP NAVIGATION BAR -->
         <header class="no-print sticky top-0 z-30 h-14 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200/80 dark:border-slate-800 px-3 sm:px-6 flex items-center justify-between gap-2">
-            <!-- Kiri: Nama Website + Deretan Ikon Navigasi Menu -->
             <div class="flex items-center gap-2 sm:gap-3 min-w-0">
                 <button type="button" onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0" title="Menu Sidebar">
                     <i data-lucide="menu" class="w-5 h-5"></i>
                 </button>
 
-                <!-- Brand Name -->
                 <button type="button" onclick="navigateTo('dashboard')" class="flex items-center gap-1.5 shrink-0 pr-3 sm:border-r border-slate-200 dark:border-slate-800" title="KampusQuest Beranda">
                     <span class="font-display font-extrabold text-base sm:text-lg tracking-tight text-slate-900 dark:text-white">
                         Kampus<span class="text-brand-600 dark:text-brand-400">Quest</span>
                     </span>
                 </button>
 
-                <!-- Quick Menu Icons beside Brand Name -->
-                <nav class="flex items-center gap-1 overflow-x-auto py-1" aria-label="Navigasi Cepat Atas">
+                <nav class="hidden md:flex items-center gap-1 overflow-x-auto py-1" aria-label="Navigasi Cepat Atas">
                     <button type="button" onclick="navigateTo('dashboard')" data-top-nav="dashboard" title="Ringkasan"
                         class="top-nav-btn p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition shrink-0">
                         <i data-lucide="home" class="w-4 h-4"></i>
@@ -222,7 +220,6 @@
                 </nav>
             </div>
 
-            <!-- Kanan: XP Pill + Notifikasi + Theme Toggle -->
             <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
                 <div class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-950/50 border border-amber-200/80 dark:border-amber-800/60 text-xs font-semibold text-amber-700 dark:text-amber-300">
                     <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-500"></i>
@@ -237,7 +234,6 @@
                         <span id="notif-unread-badge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center shadow-sm">0</span>
                     </button>
 
-                    <!-- Notification Dropdown Panel -->
                     <div id="notification-dropdown" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden z-50">
                         <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
                             <div>
@@ -259,18 +255,22 @@
                     <i data-lucide="moon" id="theme-icon-moon" class="w-4 h-4"></i>
                     <i data-lucide="sun" id="theme-icon-sun" class="w-4 h-4 hidden text-amber-400"></i>
                 </button>
+
+                <!-- Tombol Keluar Cepat (Khusus layar HP) -->
+                <button type="button" onclick="logoutUser()" title="Keluar Akun"
+                    class="lg:hidden p-2 rounded-xl border border-rose-200/80 dark:border-rose-900/60 bg-rose-50/70 dark:bg-rose-950/30 text-rose-600 dark:text-rose-400 hover:bg-rose-100 transition">
+                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                </button>
             </div>
         </header>
 
         <!-- BODY LAYOUT: SIDEBAR + MAIN -->
         <div class="flex flex-1 relative">
-            <!-- Mobile Backdrop -->
             <div id="sidebar-backdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-30 hidden lg:hidden"></div>
 
             <!-- SIDEBAR NAVIGATION -->
-            <aside id="sidebar" class="no-print fixed lg:sticky top-14 left-0 z-40 h-[calc(100vh-3.5rem)] w-64 bg-white dark:bg-slate-900 border-r border-slate-200/80 dark:border-slate-800 flex flex-col justify-between transition-transform duration-200 -translate-x-full lg:translate-x-0">
-                <div class="p-4 overflow-y-auto space-y-5">
-                    <!-- Student Card (Klik untuk ke Profil) -->
+            <aside id="sidebar" class="no-print fixed lg:sticky top-14 left-0 z-40 h-[calc(100dvh-3.5rem)] w-64 bg-white dark:bg-slate-900 border-r border-slate-200/80 dark:border-slate-800 flex flex-col justify-between transition-transform duration-200 -translate-x-full lg:translate-x-0">
+                <div class="p-4 overflow-y-auto flex-1 space-y-5">
                     <div onclick="navigateTo('profile')" class="p-3.5 rounded-2xl bg-gradient-to-br from-brand-50 to-indigo-50/60 dark:from-slate-800 dark:to-slate-800/60 border border-brand-100 dark:border-slate-700/80 cursor-pointer hover:border-brand-300 dark:hover:border-brand-600 transition">
                         <div class="flex items-center gap-3">
                             <div id="sidebar-avatar" class="w-10 h-10 rounded-xl bg-brand-600 text-white font-display font-bold text-sm flex items-center justify-center shrink-0">
@@ -290,7 +290,6 @@
                         </div>
                     </div>
 
-                    <!-- Navigation Links -->
                     <nav class="space-y-1">
                         <button type="button" onclick="navigateTo('dashboard')" data-nav="dashboard" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
                             <i data-lucide="home" class="w-4 h-4"></i>
@@ -327,9 +326,8 @@
                     </nav>
                 </div>
 
-                <!-- Sidebar Footer -->
-                <div class="p-4 border-t border-slate-100 dark:border-slate-800">
-                    <button type="button" onclick="logoutUser()" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">
+                <div class="p-4 shrink-0 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900">
+                    <button type="button" onclick="logoutUser()" class="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-50/70 dark:bg-rose-950/30 hover:bg-rose-100 dark:hover:bg-rose-950/50 transition">
                         <i data-lucide="log-out" class="w-4 h-4"></i>
                         <span>Keluar Akun</span>
                     </button>
@@ -372,7 +370,7 @@
                         <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800">
                             <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Achievement RPG</p>
                             <p id="kpi-achievements" class="text-2xl sm:text-3xl font-display font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">0 / 25</p>
-                            <p class="text-[11px] font-medium text-slate-500 mt-1">Lencana terbuka</p>
+                            <p id="kpi-achievements-sub" class="text-[11px] font-medium text-slate-500 mt-1">Lencana terbuka</p>
                         </div>
                     </div>
 
@@ -389,10 +387,7 @@
                             <span id="perm-quest-summary" class="text-xs font-bold text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-950/40 px-3 py-1.5 rounded-xl self-start">0 / 24 Misi Tuntas</span>
                         </div>
 
-                        <!-- Semester 1 - 8 Selector Tabs -->
                         <div id="perm-semester-tabs" class="flex items-center gap-1.5 overflow-x-auto pb-1"></div>
-
-                        <!-- 3 Permanent Quests Container for Selected Semester -->
                         <div id="perm-semester-quests-list" class="grid grid-cols-1 md:grid-cols-3 gap-3.5"></div>
                     </div>
 
@@ -415,7 +410,7 @@
                                         <i data-lucide="plus-circle" class="w-4 h-4 text-brand-600"></i>
                                     </button>
                                     <button type="button" onclick="navigateTo('tracker')" class="w-full py-2.5 px-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-brand-50 dark:hover:bg-brand-950/40 text-left text-xs font-semibold flex items-center justify-between transition">
-                                        <span>Update Absensi, Diskusi &amp; Tugas</span>
+                                        <span>Isi Nilai Tuton, UAS &amp; Progres</span>
                                         <i data-lucide="check-square" class="w-4 h-4 text-emerald-600"></i>
                                     </button>
                                     <button type="button" onclick="openQuizSetupModal()" class="w-full py-2.5 px-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-brand-50 dark:hover:bg-brand-950/40 text-left text-xs font-semibold flex items-center justify-between transition">
@@ -425,8 +420,8 @@
                                 </div>
                             </div>
                             <div class="p-3.5 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/50">
-                                <p class="text-[11px] font-bold text-brand-700 dark:text-brand-300">Tips KampusQuest</p>
-                                <p class="text-[11px] text-slate-600 dark:text-slate-400 mt-1">Tuntaskan seluruh absensi, diskusi, dan tugas di Semester 1 sampai 8 untuk membuka Final Achievement!</p>
+                                <p class="text-[11px] font-bold text-brand-700 dark:text-brand-300">Skala Bobot Resmi UT</p>
+                                <p class="text-[11px] text-slate-600 dark:text-slate-400 mt-1">A = 4.00 • A- = 3.50 • B+ = 3.25 • B = 3.00 • B- = 2.75 • C+ = 2.25 • C = 2.00 • D = 1.00 • E = 0.00</p>
                             </div>
                         </div>
                     </div>
@@ -437,7 +432,7 @@
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div>
                             <h1 class="text-xl sm:text-2xl font-display font-extrabold text-slate-900 dark:text-white">Manajemen Mata Kuliah</h1>
-                            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Kelola mata kuliah tiap semester, SKS, dan nilai akhir.</p>
+                            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Kelola mata kuliah tiap semester, SKS, dan nilai akhir sesuai ketentuan UT.</p>
                         </div>
                         <button type="button" onclick="openCourseModal()" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-2 self-start">
                             <i data-lucide="plus" class="w-4 h-4"></i>
@@ -445,7 +440,6 @@
                         </button>
                     </div>
 
-                    <!-- Filters -->
                     <div class="flex flex-col sm:flex-row gap-3">
                         <input type="text" id="course-search-input" oninput="renderCoursesSection()" placeholder="Cari kode atau nama mata kuliah..."
                             class="flex-1 px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500">
@@ -469,8 +463,8 @@
                 <section id="section-gpa" class="app-section hidden space-y-5">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div>
-                            <h1 class="text-xl sm:text-2xl font-display font-extrabold text-slate-900 dark:text-white">Kalkulator &amp; Transkrip IPK</h1>
-                            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Simulasikan perubahan nilai huruf dan cetak transkrip sementara.</p>
+                            <h1 class="text-xl sm:text-2xl font-display font-extrabold text-slate-900 dark:text-white">Kalkulator &amp; Transkrip IPK (Skala UT)</h1>
+                            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Menggunakan bobot nilai resmi Universitas Terbuka (A=4.0, A-=3.5, B+=3.25, B=3.0, B-=2.75, C+=2.25, C=2.0, D=1.0, E=0.0).</p>
                         </div>
                         <button type="button" onclick="window.print()" class="no-print px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs sm:text-sm font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition flex items-center gap-2 self-start">
                             <i data-lucide="printer" class="w-4 h-4"></i>
@@ -484,7 +478,7 @@
                             <p id="gpa-page-ipk" class="text-3xl font-display font-extrabold text-brand-600 dark:text-brand-400 mt-1">0.00</p>
                         </div>
                         <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800">
-                            <p class="text-xs font-semibold text-slate-500">Total SKS Lulus</p>
+                            <p class="text-xs font-semibold text-slate-500">Total SKS Lulus &amp; Mutu</p>
                             <p id="gpa-page-sks" class="text-3xl font-display font-extrabold text-slate-900 dark:text-white mt-1">0</p>
                         </div>
                         <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800">
@@ -503,8 +497,8 @@
                                         <th class="py-3 px-4">Smt</th>
                                         <th class="py-3 px-4">SKS</th>
                                         <th class="py-3 px-4">Nilai Huruf</th>
-                                        <th class="py-3 px-4">Bobot</th>
-                                        <th class="py-3 px-4">Mutu</th>
+                                        <th class="py-3 px-4">Bobot UT</th>
+                                        <th class="py-3 px-4">Mutu (SKS × Bobot)</th>
                                     </tr>
                                 </thead>
                                 <tbody id="gpa-table-body" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
@@ -547,10 +541,9 @@
                 <section id="section-tracker" class="app-section hidden space-y-5">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div>
-                            <h1 class="text-xl sm:text-2xl font-display font-extrabold text-slate-900 dark:text-white">Study Tracker &amp; Progres Tuton</h1>
-                            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Centang Modul BMP 1–9, Absensi Sesi 1–8, Diskusi (1,2,4,6,8), dan Tugas (3,5,7).</p>
+                            <h1 class="text-xl sm:text-2xl font-display font-extrabold text-slate-900 dark:text-white">Study Tracker, Nilai Tuton &amp; Kalkulasi UT</h1>
+                            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Centang progres belajar dan isi nilai (0–100) Diskusi, Tugas, serta UAS untuk kalkulasi nilai akhir Universitas Terbuka.</p>
                         </div>
-                        <!-- Focus Timer Widget -->
                         <div class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 self-start">
                             <i data-lucide="timer" class="w-4 h-4 text-brand-600"></i>
                             <span id="focus-timer-display" class="font-mono font-bold text-sm">25:00</span>
@@ -559,19 +552,24 @@
                         </div>
                     </div>
 
-                    <div class="flex flex-wrap items-center gap-2">
-                        <span class="text-xs font-semibold text-slate-500">Filter Semester:</span>
-                        <select id="tracker-semester-filter" onchange="renderStudyTracker()" class="px-3 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
-                            <option value="all">Semua Semester</option>
-                            <option value="1">Semester 1</option>
-                            <option value="2">Semester 2</option>
-                            <option value="3">Semester 3</option>
-                            <option value="4">Semester 4</option>
-                            <option value="5">Semester 5</option>
-                            <option value="6">Semester 6</option>
-                            <option value="7">Semester 7</option>
-                            <option value="8">Semester 8</option>
-                        </select>
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-xs font-semibold text-slate-500">Filter Semester:</span>
+                            <select id="tracker-semester-filter" onchange="renderStudyTracker()" class="px-3 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+                                <option value="all">Semua Semester</option>
+                                <option value="1">Semester 1</option>
+                                <option value="2">Semester 2</option>
+                                <option value="3">Semester 3</option>
+                                <option value="4">Semester 4</option>
+                                <option value="5">Semester 5</option>
+                                <option value="6">Semester 6</option>
+                                <option value="7">Semester 7</option>
+                                <option value="8">Semester 8</option>
+                            </select>
+                        </div>
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-900 px-3 py-1.5 rounded-xl border border-slate-200/80 dark:border-slate-800">
+                            <span class="font-bold text-brand-600 dark:text-brand-400">Rumus UT:</span> Tuton 30% (20% Absen + 30% Diskusi + 50% Tugas) + UAS 70% <span class="text-slate-400">(Syarat UAS ≥ 30)</span>
+                        </div>
                     </div>
 
                     <div id="study-tracker-board" class="space-y-4"></div>
@@ -591,14 +589,11 @@
                         </div>
                     </div>
 
-                    <!-- Standard & Semester Achievements Grid -->
                     <div id="achievements-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
-
-                    <!-- Final Mythic Achievement Card -->
                     <div id="final-achievement-container"></div>
                 </section>
 
-                <!-- 7. SECTION: PROFIL MAHASISWA (Tanpa Lini Masa) -->
+                <!-- 7. SECTION: PROFIL MAHASISWA -->
                 <section id="section-profile" class="app-section hidden space-y-6">
                     <div>
                         <h1 class="text-xl sm:text-2xl font-display font-extrabold text-slate-900 dark:text-white">Profil Mahasiswa</h1>
@@ -663,7 +658,7 @@
                             </div>
                             <div class="pt-4 border-t border-slate-100 dark:border-slate-800">
                                 <button type="button" onclick="resetToDemoData()" class="px-4 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 text-xs font-semibold hover:bg-rose-100 transition">
-                                    Reset ke Data Awal Demo
+                                    Reset ke Data Awal UT
                                 </button>
                             </div>
                         </div>
@@ -688,7 +683,7 @@
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-semibold mb-1">Kode MK</label>
-                        <input type="text" id="course-code" required placeholder="MSIM4301" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 uppercase">
+                        <input type="text" id="course-code" required placeholder="STSI4101" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 uppercase">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold mb-1">Semester</label>
@@ -706,7 +701,7 @@
                 </div>
                 <div>
                     <label class="block text-xs font-semibold mb-1">Nama Mata Kuliah</label>
-                    <input type="text" id="course-name" required placeholder="Contoh: Sistem Basis Data" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+                    <input type="text" id="course-name" required placeholder="Contoh: Pengantar Sistem Informasi" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
@@ -714,15 +709,15 @@
                         <input type="number" id="course-sks" min="1" max="6" value="3" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold mb-1">Nilai Huruf</label>
+                        <label class="block text-xs font-semibold mb-1">Nilai Huruf (Bobot UT)</label>
                         <select id="course-grade" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
                             <option value="">Belum Ada Nilai</option>
                             <option value="A">A (4.00)</option>
-                            <option value="A-">A- (3.75)</option>
-                            <option value="B+">B+ (3.50)</option>
+                            <option value="A-">A- (3.50)</option>
+                            <option value="B+">B+ (3.25)</option>
                             <option value="B">B (3.00)</option>
                             <option value="B-">B- (2.75)</option>
-                            <option value="C+">C+ (2.50)</option>
+                            <option value="C+">C+ (2.25)</option>
                             <option value="C">C (2.00)</option>
                             <option value="D">D (1.00)</option>
                             <option value="E">E (0.00)</option>
@@ -747,7 +742,6 @@
                 </button>
             </div>
 
-            <!-- Mode Switcher: Manual vs Import File -->
             <div class="grid grid-cols-2 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs font-semibold">
                 <button type="button" id="qinput-tab-manual" onclick="switchQuestionInputMode('manual')" class="py-2 rounded-lg bg-white dark:bg-slate-700 shadow-sm">
                     Input Manual Satu per Satu
@@ -757,7 +751,6 @@
                 </button>
             </div>
 
-            <!-- Form Manual -->
             <form id="q-manual-form" onsubmit="saveManualQuestion(event)" class="space-y-3.5">
                 <div>
                     <label class="block text-xs font-semibold mb-1">Mata Kuliah</label>
@@ -794,7 +787,6 @@
                 </div>
             </form>
 
-            <!-- Form Import File Word/PDF -->
             <div id="q-file-form" class="hidden space-y-3.5">
                 <div>
                     <label class="block text-xs font-semibold mb-1">Target Mata Kuliah</label>
@@ -892,9 +884,17 @@
             major: 'Sistem Informasi'
         };
 
+        // Bobot Nilai Huruf Resmi Universitas Terbuka
         const GRADE_WEIGHTS = {
-            'A': 4.00, 'A-': 3.75, 'B+': 3.50, 'B': 3.00,
-            'B-': 2.75, 'C+': 2.50, 'C': 2.00, 'D': 1.00, 'E': 0.00
+            'A': 4.00,
+            'A-': 3.50,
+            'B+': 3.25,
+            'B': 3.00,
+            'B-': 2.75,
+            'C+': 2.25,
+            'C': 2.00,
+            'D': 1.00,
+            'E': 0.00
         };
 
         const DISCUSSION_SESSIONS = [1, 2, 4, 6, 8];
@@ -922,23 +922,26 @@
                 modules: Array(9).fill(false),
                 attendance: Array(8).fill(false),
                 discussions: { 1: false, 2: false, 4: false, 6: false, 8: false },
+                discussionScores: { 1: '', 2: '', 4: '', 6: '', 8: '' },
                 assignments: { 3: false, 5: false, 7: false },
-                uasDone: false
+                assignmentScores: { 3: '', 5: '', 7: '' },
+                uasDone: false,
+                uasScore: ''
             };
         }
 
         function getDefaultSeedData() {
             return {
-                xp: 120,
+                xp: 220,
                 streak: 1,
                 lastCheckInDate: '',
                 unlockedAchievements: ['first_step'],
-                claimedSemesterQuests: {}, // key: "sem1_att", "sem1_disc", "sem1_task"
+                claimedSemesterQuests: {},
                 notifications: [
                     {
                         id: 'notif-init-1',
                         title: 'Selamat Datang di KampusQuest!',
-                        message: 'Mulai petualangan akademikmu dan kumpulkan XP dari setiap misi semester.',
+                        message: 'Skala penilaian telah disesuaikan dengan standar resmi Universitas Terbuka.',
                         time: 'Baru saja',
                         read: false
                     }
@@ -946,8 +949,8 @@
                 courses: [
                     {
                         id: 'c-101',
-                        code: 'MSIM4101',
-                        name: 'Pengantar Sistem Informasi',
+                        code: 'MKWN4101',
+                        name: 'Pendidikan Agama Islam',
                         semester: 1,
                         sks: 3,
                         grade: 'A',
@@ -955,39 +958,108 @@
                             modules: [true, true, true, true, true, true, true, true, true],
                             attendance: [true, true, true, true, true, true, true, true],
                             discussions: { 1: true, 2: true, 4: true, 6: true, 8: true },
+                            discussionScores: { 1: 90, 2: 92, 4: 88, 6: 95, 8: 90 },
                             assignments: { 3: true, 5: true, 7: true },
-                            uasDone: true
+                            assignmentScores: { 3: 88, 5: 90, 7: 92 },
+                            uasDone: true,
+                            uasScore: 84
                         }
                     },
                     {
-                        id: 'c-201',
-                        code: 'MSIM4202',
-                        name: 'Algoritma & Pemrograman',
-                        semester: 2,
-                        sks: 4,
+                        id: 'c-102',
+                        code: 'MKWN4109',
+                        name: 'Pendidikan Kewarganegaraan',
+                        semester: 1,
+                        sks: 2,
+                        grade: 'A',
+                        tracker: {
+                            modules: [true, true, true, true, true, true, true, true, true],
+                            attendance: [true, true, true, true, true, true, true, true],
+                            discussions: { 1: true, 2: true, 4: true, 6: true, 8: true },
+                            discussionScores: { 1: 88, 2: 90, 4: 90, 6: 92, 8: 94 },
+                            assignments: { 3: true, 5: true, 7: true },
+                            assignmentScores: { 3: 89, 5: 91, 7: 90 },
+                            uasDone: true,
+                            uasScore: 82
+                        }
+                    },
+                    {
+                        id: 'c-103',
+                        code: 'STMA4112',
+                        name: 'Matematika Dasar',
+                        semester: 1,
+                        sks: 3,
+                        grade: 'B',
+                        tracker: {
+                            modules: [true, true, true, true, true, true, true, true, true],
+                            attendance: [true, true, true, true, true, true, true, true],
+                            discussions: { 1: true, 2: true, 4: true, 6: true, 8: true },
+                            discussionScores: { 1: 80, 2: 82, 4: 84, 6: 80, 8: 85 },
+                            assignments: { 3: true, 5: true, 7: true },
+                            assignmentScores: { 3: 78, 5: 80, 7: 82 },
+                            uasDone: true,
+                            uasScore: 62
+                        }
+                    },
+                    {
+                        id: 'c-104',
+                        code: 'STSI4101',
+                        name: 'Pengantar Sistem Informasi',
+                        semester: 1,
+                        sks: 3,
                         grade: 'A-',
                         tracker: {
-                            modules: [true, true, true, true, true, false, false, false, false],
-                            attendance: [true, true, true, true, false, false, false, false],
-                            discussions: { 1: true, 2: true, 4: false, 6: false, 8: false },
-                            assignments: { 3: true, 5: false, 7: false },
-                            uasDone: false
+                            modules: [true, true, true, true, true, true, true, true, true],
+                            attendance: [true, true, true, true, true, true, true, true],
+                            discussions: { 1: true, 2: true, 4: true, 6: true, 8: true },
+                            discussionScores: { 1: 88, 2: 86, 4: 90, 6: 88, 8: 90 },
+                            assignments: { 3: true, 5: true, 7: true },
+                            assignmentScores: { 3: 85, 5: 86, 7: 88 },
+                            uasDone: true,
+                            uasScore: 73
                         }
                     },
                     {
-                        id: 'c-301',
-                        code: 'MSIM4301',
-                        name: 'Basis Data Lanjut',
-                        semester: 3,
+                        id: 'c-105',
+                        code: 'STSI4102',
+                        name: 'Algoritma dan Pemrograman',
+                        semester: 1,
                         sks: 3,
-                        grade: '',
-                        tracker: createEmptyTracker()
+                        grade: 'A',
+                        tracker: {
+                            modules: [true, true, true, true, true, true, true, true, true],
+                            attendance: [true, true, true, true, true, true, true, true],
+                            discussions: { 1: true, 2: true, 4: true, 6: true, 8: true },
+                            discussionScores: { 1: 92, 2: 90, 4: 94, 6: 91, 8: 93 },
+                            assignments: { 3: true, 5: true, 7: true },
+                            assignmentScores: { 3: 90, 5: 92, 7: 91 },
+                            uasDone: true,
+                            uasScore: 81
+                        }
+                    },
+                    {
+                        id: 'c-106',
+                        code: 'STSI4103',
+                        name: 'Sistem Operasi',
+                        semester: 1,
+                        sks: 3,
+                        grade: 'A',
+                        tracker: {
+                            modules: [true, true, true, true, true, true, true, true, true],
+                            attendance: [true, true, true, true, true, true, true, true],
+                            discussions: { 1: true, 2: true, 4: true, 6: true, 8: true },
+                            discussionScores: { 1: 90, 2: 89, 4: 91, 6: 92, 8: 90 },
+                            assignments: { 3: true, 5: true, 7: true },
+                            assignmentScores: { 3: 88, 5: 90, 7: 89 },
+                            uasDone: true,
+                            uasScore: 80
+                        }
                     }
                 ],
                 questions: [
                     {
                         id: 'q-1',
-                        courseId: 'c-101',
+                        courseId: 'c-104',
                         question: 'Komponen utama sistem informasi yang berfungsi mengolah data mentah menjadi informasi berguna adalah...',
                         options: ['Perangkat Keras & Lunak', 'Kabel Jaringan', 'Kertas Arsip', 'Meja Kerja'],
                         correctIndex: 0,
@@ -995,7 +1067,7 @@
                     },
                     {
                         id: 'q-2',
-                        courseId: 'c-201',
+                        courseId: 'c-105',
                         question: 'Struktur kontrol yang digunakan untuk mengulang blok kode selama kondisi bernilai benar disebut...',
                         options: ['Percabangan (If-Else)', 'Perulangan (Looping)', 'Deklarasi Variabel', 'Komentar Kode'],
                         correctIndex: 1,
@@ -1003,11 +1075,11 @@
                     },
                     {
                         id: 'q-3',
-                        courseId: 'c-301',
-                        question: 'Perintah SQL untuk mengambil data dari tabel adalah...',
-                        options: ['INSERT INTO', 'UPDATE', 'SELECT', 'DELETE'],
-                        correctIndex: 2,
-                        explanation: 'SELECT digunakan untuk membaca atau mengambil baris data dari tabel basis data.'
+                        courseId: 'c-106',
+                        question: 'Bagian inti dari sistem operasi yang mengelola memori, proses, dan perangkat keras adalah...',
+                        options: ['Browser', 'Kernel', 'Compiler', 'Spreadsheet'],
+                        correctIndex: 1,
+                        explanation: 'Kernel adalah inti dari sistem operasi yang menjembatani perangkat lunak aplikasi dengan perangkat keras.'
                     }
                 ]
             };
@@ -1029,7 +1101,10 @@
                 if (!Array.isArray(c.tracker.modules) || c.tracker.modules.length !== 9) c.tracker.modules = Array(9).fill(false);
                 if (!Array.isArray(c.tracker.attendance) || c.tracker.attendance.length !== 8) c.tracker.attendance = Array(8).fill(false);
                 if (!c.tracker.discussions) c.tracker.discussions = { 1: false, 2: false, 4: false, 6: false, 8: false };
+                if (!c.tracker.discussionScores) c.tracker.discussionScores = { 1: '', 2: '', 4: '', 6: '', 8: '' };
                 if (!c.tracker.assignments) c.tracker.assignments = { 3: false, 5: false, 7: false };
+                if (!c.tracker.assignmentScores) c.tracker.assignmentScores = { 3: '', 5: '', 7: '' };
+                if (c.tracker.uasScore === undefined || c.tracker.uasScore === null) c.tracker.uasScore = '';
             });
             return state;
         }
@@ -1049,6 +1124,110 @@
             } catch (e) {
                 console.error('Gagal menyimpan state:', e);
             }
+        }
+
+        // ==================== PERHITUNGAN NILAI UNIVERSITAS TERBUKA (UT) ====================
+        function calculateUTCourseGrade(course) {
+            const t = course.tracker;
+
+            const attChecked = t.attendance.filter(Boolean).length;
+            const attScore = (attChecked / 8) * 100;
+
+            let discSum = 0;
+            let hasAnyDiscInput = false;
+            DISCUSSION_SESSIONS.forEach(s => {
+                const raw = t.discussionScores[s];
+                if (raw !== '' && raw !== null && raw !== undefined && !isNaN(Number(raw))) {
+                    discSum += Math.max(0, Math.min(100, Number(raw)));
+                    hasAnyDiscInput = true;
+                }
+            });
+            const discAvg = discSum / DISCUSSION_SESSIONS.length;
+
+            let taskSum = 0;
+            let hasAnyTaskInput = false;
+            ASSIGNMENT_SESSIONS.forEach(s => {
+                const raw = t.assignmentScores[s];
+                if (raw !== '' && raw !== null && raw !== undefined && !isNaN(Number(raw))) {
+                    taskSum += Math.max(0, Math.min(100, Number(raw)));
+                    hasAnyTaskInput = true;
+                }
+            });
+            const taskAvg = taskSum / ASSIGNMENT_SESSIONS.length;
+
+            const tutonScore = (0.20 * attScore) + (0.30 * discAvg) + (0.50 * taskAvg);
+
+            const rawUas = t.uasScore;
+            const hasUas = rawUas !== '' && rawUas !== null && rawUas !== undefined && !isNaN(Number(rawUas));
+            const uasScore = hasUas ? Math.max(0, Math.min(100, Number(rawUas))) : 0;
+
+            let finalNumeric = 0;
+            let tutonApplied = false;
+
+            if (!hasUas && !hasAnyDiscInput && !hasAnyTaskInput && attChecked === 0) {
+                return {
+                    hasData: false,
+                    attScore: 0,
+                    discAvg: 0,
+                    taskAvg: 0,
+                    tutonScore: 0,
+                    uasScore: null,
+                    tutonApplied: false,
+                    finalNumeric: 0,
+                    letter: '-'
+                };
+            }
+
+            if (hasUas) {
+                if (uasScore >= 30) {
+                    finalNumeric = (0.30 * tutonScore) + (0.70 * uasScore);
+                    tutonApplied = true;
+                } else {
+                    finalNumeric = uasScore;
+                    tutonApplied = false;
+                }
+            } else {
+                finalNumeric = 0.30 * tutonScore;
+            }
+
+            let letter = 'E';
+            if (finalNumeric >= 80) letter = 'A';
+            else if (finalNumeric >= 75) letter = 'A-';
+            else if (finalNumeric >= 70) letter = 'B+';
+            else if (finalNumeric >= 65) letter = 'B';
+            else if (finalNumeric >= 60) letter = 'B-';
+            else if (finalNumeric >= 55) letter = 'C+';
+            else if (finalNumeric >= 50) letter = 'C';
+            else if (finalNumeric >= 40) letter = 'D';
+            else letter = 'E';
+
+            return {
+                hasData: true,
+                attScore,
+                discAvg,
+                taskAvg,
+                tutonScore,
+                uasScore: hasUas ? uasScore : null,
+                tutonApplied,
+                finalNumeric,
+                letter: hasUas ? letter : `${letter} (Est)`
+            };
+        }
+
+        function applyUTGradeToCourse(courseId) {
+            const c = appState.courses.find(item => item.id === courseId);
+            if (!c) return;
+            const res = calculateUTCourseGrade(c);
+            if (res.uasScore === null) {
+                showToast('Isi nilai UAS terlebih dahulu untuk menerapkan huruf mutu ke transkrip.');
+                return;
+            }
+            c.grade = res.letter;
+            checkPermanentQuestsAndAchievements();
+            saveAppState();
+            updateGlobalHeaderAndSidebar();
+            renderStudyTracker();
+            showToast(`Nilai ${c.code} (${c.grade}) diterapkan ke Kalkulator IPK!`);
         }
 
         // ==================== EVALUASI MISI SEMESTER & ACHIEVEMENT ====================
@@ -1096,176 +1275,32 @@
                 if (ipk >= 3.51) predikat = 'Dengan Pujian (Cumlaude)';
                 else if (ipk >= 3.01) predikat = 'Sangat Memuaskan';
                 else if (ipk >= 2.76) predikat = 'Memuaskan';
-                else predikat = 'Cukup';
+                else if (ipk >= 2.00) predikat = 'Cukup';
+                else predikat = 'Kurang';
             }
-            return { ipk, totalSks, gradedSks, predikat };
+            return { ipk, totalSks, gradedSks, totalPoints, predikat };
         }
 
         function getAchievementCatalog() {
             const base = [
-                {
-                    id: 'first_step',
-                    title: 'Langkah Pertama',
-                    desc: 'Memulai perjalanan akademik di KampusQuest.',
-                    tier: 'Bronze',
-                    xp: 25,
-                    icon: 'footprints',
-                    target: 1,
-                    getProgress: () => 1
-                },
-                {
-                    id: 'course_explorer',
-                    title: 'Penjelajah Mata Kuliah',
-                    desc: 'Mendaftarkan minimal 3 mata kuliah aktif.',
-                    tier: 'Bronze',
-                    xp: 40,
-                    icon: 'book-open',
-                    target: 3,
-                    getProgress: () => appState.courses.length
-                },
-                {
-                    id: 'bmp_reader',
-                    title: 'Kutu Buku BMP',
-                    desc: 'Membaca minimal 9 modul Buku Materi Pokok.',
-                    tier: 'Silver',
-                    xp: 60,
-                    icon: 'book-marked',
-                    target: 9,
-                    getProgress: () => appState.courses.reduce((acc, c) => acc + c.tracker.modules.filter(Boolean).length, 0)
-                },
-                {
-                    id: 'att_master',
-                    title: 'Disiplin Presensi',
-                    desc: 'Mengisi minimal 16 kali absensi sesi Tuton.',
-                    tier: 'Silver',
-                    xp: 60,
-                    icon: 'calendar-check',
-                    target: 16,
-                    getProgress: () => appState.courses.reduce((acc, c) => acc + c.tracker.attendance.filter(Boolean).length, 0)
-                },
-                {
-                    id: 'forum_orator',
-                    title: 'Orator Forum Diskusi',
-                    desc: 'Menyelesaikan minimal 10 sesi diskusi Tuton.',
-                    tier: 'Silver',
-                    xp: 75,
-                    icon: 'message-square',
-                    target: 10,
-                    getProgress: () => appState.courses.reduce((acc, c) => acc + DISCUSSION_SESSIONS.filter(s => c.tracker.discussions[s]).length, 0)
-                },
-                {
-                    id: 'task_warrior',
-                    title: 'Penakluk Tugas Tutorial',
-                    desc: 'Menyelesaikan minimal 6 tugas tutorial (Sesi 3, 5, 7).',
-                    tier: 'Silver',
-                    xp: 80,
-                    icon: 'file-check',
-                    target: 6,
-                    getProgress: () => appState.courses.reduce((acc, c) => acc + ASSIGNMENT_SESSIONS.filter(s => c.tracker.assignments[s]).length, 0)
-                },
-                {
-                    id: 'quiz_hunter',
-                    title: 'Pemburu Bank Soal',
-                    desc: 'Memiliki minimal 5 soal latihan di Bank Soal.',
-                    tier: 'Bronze',
-                    xp: 45,
-                    icon: 'help-circle',
-                    target: 5,
-                    getProgress: () => appState.questions.length
-                },
-                {
-                    id: 'streak_flame',
-                    title: 'Api Konsistensi',
-                    desc: 'Mencapai streak belajar harian minimal 3 hari.',
-                    tier: 'Gold',
-                    xp: 90,
-                    icon: 'flame',
-                    target: 3,
-                    getProgress: () => appState.streak
-                },
-                {
-                    id: 'sks_collector',
-                    title: 'Kolektor 24 SKS',
-                    desc: 'Menempuh total minimal 24 SKS perkuliahan.',
-                    tier: 'Gold',
-                    xp: 100,
-                    icon: 'layers',
-                    target: 24,
-                    getProgress: () => computeGPAStats().totalSks
-                },
-                {
-                    id: 'level_3_hero',
-                    title: 'Ksatria Level 3',
-                    desc: 'Mencapai Level 3 dalam KampusQuest.',
-                    tier: 'Gold',
-                    xp: 100,
-                    icon: 'shield',
-                    target: 3,
-                    getProgress: () => Math.floor(appState.xp / 100) + 1
-                },
-                {
-                    id: 'cumlaude_star',
-                    title: 'Cendekia Cumlaude',
-                    desc: 'Meraih IPK kumulatif minimal 3.51.',
-                    tier: 'Gold',
-                    xp: 150,
-                    icon: 'star',
-                    target: 1,
-                    getProgress: () => computeGPAStats().ipk >= 3.51 ? 1 : 0
-                },
-                {
-                    id: 'xp_thousand',
-                    title: 'Legenda 1.000 XP',
-                    desc: 'Mengumpulkan total 1.000 XP akademik.',
-                    tier: 'Platinum',
-                    xp: 150,
-                    icon: 'zap',
-                    target: 1000,
-                    getProgress: () => appState.xp
-                },
-                {
-                    id: 'uas_conqueror',
-                    title: 'Penakluk UAS',
-                    desc: 'Menyelesaikan UAS minimal 3 mata kuliah.',
-                    tier: 'Gold',
-                    xp: 110,
-                    icon: 'award',
-                    target: 3,
-                    getProgress: () => appState.courses.filter(c => c.tracker.uasDone).length
-                },
-                {
-                    id: 'full_book_master',
-                    title: 'Tamat 1 Buku Penuh',
-                    desc: 'Menyelesaikan seluruh 9 Modul BMP pada 1 mata kuliah.',
-                    tier: 'Silver',
-                    xp: 70,
-                    icon: 'book',
-                    target: 1,
-                    getProgress: () => appState.courses.filter(c => c.tracker.modules.every(Boolean)).length
-                },
-                {
-                    id: 'level_5_sage',
-                    title: 'Begawan Level 5',
-                    desc: 'Mencapai Level 5 dalam perjalanan KampusQuest.',
-                    tier: 'Platinum',
-                    xp: 180,
-                    icon: 'sparkles',
-                    target: 5,
-                    getProgress: () => Math.floor(appState.xp / 100) + 1
-                },
-                {
-                    id: 'halfway_graduate',
-                    title: 'Separuh Perjalanan',
-                    desc: 'Menuntaskan penuh Tuton (Absensi, Diskusi, Tugas) minimal 4 semester.',
-                    tier: 'Platinum',
-                    xp: 250,
-                    icon: 'compass',
-                    target: 4,
-                    getProgress: () => countCompletedSemestersTuton()
-                }
+                { id: 'first_step', title: 'Langkah Pertama', desc: 'Memulai perjalanan akademik di KampusQuest.', tier: 'Bronze', xp: 25, icon: 'footprints', target: 1, getProgress: () => 1 },
+                { id: 'course_explorer', title: 'Penjelajah Mata Kuliah', desc: 'Mendaftarkan minimal 3 mata kuliah aktif.', tier: 'Bronze', xp: 40, icon: 'book-open', target: 3, getProgress: () => appState.courses.length },
+                { id: 'bmp_reader', title: 'Kutu Buku BMP', desc: 'Membaca minimal 9 modul Buku Materi Pokok.', tier: 'Silver', xp: 60, icon: 'book-marked', target: 9, getProgress: () => appState.courses.reduce((acc, c) => acc + c.tracker.modules.filter(Boolean).length, 0) },
+                { id: 'att_master', title: 'Disiplin Presensi', desc: 'Mengisi minimal 16 kali absensi sesi Tuton.', tier: 'Silver', xp: 60, icon: 'calendar-check', target: 16, getProgress: () => appState.courses.reduce((acc, c) => acc + c.tracker.attendance.filter(Boolean).length, 0) },
+                { id: 'forum_orator', title: 'Orator Forum Diskusi', desc: 'Menyelesaikan minimal 10 sesi diskusi Tuton.', tier: 'Silver', xp: 75, icon: 'message-square', target: 10, getProgress: () => appState.courses.reduce((acc, c) => acc + DISCUSSION_SESSIONS.filter(s => c.tracker.discussions[s]).length, 0) },
+                { id: 'task_warrior', title: 'Penakluk Tugas Tutorial', desc: 'Menyelesaikan minimal 6 tugas tutorial (Sesi 3, 5, 7).', tier: 'Silver', xp: 80, icon: 'file-check', target: 6, getProgress: () => appState.courses.reduce((acc, c) => acc + ASSIGNMENT_SESSIONS.filter(s => c.tracker.assignments[s]).length, 0) },
+                { id: 'quiz_hunter', title: 'Pemburu Bank Soal', desc: 'Memiliki minimal 5 soal latihan di Bank Soal.', tier: 'Bronze', xp: 45, icon: 'help-circle', target: 5, getProgress: () => appState.questions.length },
+                { id: 'streak_flame', title: 'Api Konsistensi', desc: 'Mencapai streak belajar harian minimal 3 hari.', tier: 'Gold', xp: 90, icon: 'flame', target: 3, getProgress: () => appState.streak },
+                { id: 'sks_collector', title: 'Kolektor 24 SKS', desc: 'Menempuh total minimal 24 SKS perkuliahan.', tier: 'Gold', xp: 100, icon: 'layers', target: 24, getProgress: () => computeGPAStats().totalSks },
+                { id: 'level_3_hero', title: 'Ksatria Level 3', desc: 'Mencapai Level 3 dalam KampusQuest.', tier: 'Gold', xp: 100, icon: 'shield', target: 3, getProgress: () => Math.floor(appState.xp / 100) + 1 },
+                { id: 'cumlaude_star', title: 'Cendekia Cumlaude', desc: 'Meraih IPK kumulatif minimal 3.51.', tier: 'Gold', xp: 150, icon: 'star', target: 1, getProgress: () => computeGPAStats().ipk >= 3.51 ? 1 : 0 },
+                { id: 'xp_thousand', title: 'Legenda 1.000 XP', desc: 'Mengumpulkan total 1.000 XP akademik.', tier: 'Platinum', xp: 150, icon: 'zap', target: 1000, getProgress: () => appState.xp },
+                { id: 'uas_conqueror', title: 'Penakluk UAS', desc: 'Menyelesaikan UAS minimal 3 mata kuliah.', tier: 'Gold', xp: 110, icon: 'award', target: 3, getProgress: () => appState.courses.filter(c => c.tracker.uasDone).length },
+                { id: 'full_book_master', title: 'Tamat 1 Buku Penuh', desc: 'Menyelesaikan seluruh 9 Modul BMP pada 1 mata kuliah.', tier: 'Silver', xp: 70, icon: 'book', target: 1, getProgress: () => appState.courses.filter(c => c.tracker.modules.every(Boolean)).length },
+                { id: 'level_5_sage', title: 'Begawan Level 5', desc: 'Mencapai Level 5 dalam perjalanan KampusQuest.', tier: 'Platinum', xp: 180, icon: 'sparkles', target: 5, getProgress: () => Math.floor(appState.xp / 100) + 1 },
+                { id: 'halfway_graduate', title: 'Separuh Perjalanan', desc: 'Menuntaskan penuh Tuton (Absensi, Diskusi, Tugas) minimal 4 semester.', tier: 'Platinum', xp: 250, icon: 'compass', target: 4, getProgress: () => countCompletedSemestersTuton() }
             ];
 
-            // Tambahkan 8 Achievement khusus Semester 1 - 8
             for (let s = 1; s <= 8; s++) {
                 base.push({
                     id: `sem_${s}_master`,
@@ -1279,7 +1314,6 @@
                 });
             }
 
-            // Final Mythic Achievement
             base.push({
                 id: 'final_grandmaster_kampusquest',
                 title: 'Sang Wisudawan KampusQuest',
@@ -1298,7 +1332,6 @@
         function checkPermanentQuestsAndAchievements() {
             let xpAdded = 0;
 
-            // 1. Cek klaim otomatis Misi Permanen Semester 1-8
             for (let s = 1; s <= 8; s++) {
                 const status = evaluateSemesterStatus(s);
                 if (!status.hasCourses) continue;
@@ -1318,7 +1351,6 @@
                 });
             }
 
-            // 2. Cek Achievement Catalog
             const catalog = getAchievementCatalog();
             catalog.forEach(ach => {
                 if (!appState.unlockedAchievements.includes(ach.id) && ach.getProgress() >= ach.target) {
@@ -1468,7 +1500,7 @@
                 currentUser = {
                     name: ADMIN_CREDENTIALS.name,
                     nim: ADMIN_CREDENTIALS.nim,
-                    semester: 3,
+                    semester: 1,
                     major: ADMIN_CREDENTIALS.major,
                     role: 'admin'
                 };
@@ -1476,7 +1508,7 @@
                 currentUser = {
                     name: identifier.includes('@') ? identifier.split('@')[0] : `Mahasiswa (${identifier})`,
                     nim: identifier,
-                    semester: 3,
+                    semester: 1,
                     major: 'Sistem Informasi',
                     role: 'student'
                 };
@@ -1498,21 +1530,13 @@
             enterWorkspace();
         }
 
-        function loginAsDemoMahasiswa() {
-            currentUser = {
-                name: 'Raka Pratama',
-                nim: '048291045',
-                semester: 3,
-                major: 'Sistem Informasi',
-                role: 'student'
-            };
-            localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(currentUser));
-            enterWorkspace();
-        }
-
         function logoutUser() {
             localStorage.removeItem(STORAGE_KEY_USER);
             currentUser = null;
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            if (sidebar) sidebar.classList.add('-translate-x-full');
+            if (backdrop) backdrop.classList.add('hidden');
             document.getElementById('app-shell').classList.add('hidden');
             document.getElementById('auth-screen').classList.remove('hidden');
         }
@@ -1521,7 +1545,6 @@
             document.getElementById('auth-screen').classList.add('hidden');
             document.getElementById('app-shell').classList.remove('hidden');
 
-            // Tampilkan tombol tambah soal hanya jika role === 'admin'
             const adminBtn = document.getElementById('admin-add-question-btn');
             if (adminBtn) {
                 if (currentUser.role === 'admin') adminBtn.classList.remove('hidden');
@@ -1559,7 +1582,6 @@
             const target = document.getElementById(`section-${sectionName}`);
             if (target) target.classList.remove('hidden');
 
-            // Highlight sidebar nav
             document.querySelectorAll('.nav-btn').forEach(btn => {
                 const active = btn.getAttribute('data-nav') === sectionName;
                 btn.className = active
@@ -1567,7 +1589,6 @@
                     : 'nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition';
             });
 
-            // Highlight top nav icon
             document.querySelectorAll('.top-nav-btn').forEach(btn => {
                 const active = btn.getAttribute('data-top-nav') === sectionName;
                 btn.className = active
@@ -1575,7 +1596,6 @@
                     : 'top-nav-btn p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition shrink-0';
             });
 
-            // Close mobile sidebar if open
             const sidebar = document.getElementById('sidebar');
             const backdrop = document.getElementById('sidebar-backdrop');
             if (window.innerWidth < 1024 && sidebar && !sidebar.classList.contains('-translate-x-full')) {
@@ -1583,7 +1603,6 @@
                 backdrop.classList.add('hidden');
             }
 
-            // Render active section
             if (sectionName === 'dashboard') renderDashboard();
             else if (sectionName === 'courses') renderCoursesSection();
             else if (sectionName === 'gpa') renderGPASection();
@@ -1743,13 +1762,15 @@
             if (appState.courses.length === 0) {
                 dashCoursesEl.innerHTML = `<p class="text-xs text-slate-400">Belum ada mata kuliah. Klik "+ Tambah Mata Kuliah Baru".</p>`;
             } else {
-                dashCoursesEl.innerHTML = appState.courses.slice(0, 5).map(c => {
+                dashCoursesEl.innerHTML = appState.courses.slice(0, 6).map(c => {
                     const modCount = c.tracker.modules.filter(Boolean).length;
+                    const weight = c.grade && GRADE_WEIGHTS[c.grade] !== undefined ? GRADE_WEIGHTS[c.grade] : null;
+                    const mutu = weight !== null ? (weight * c.sks) : null;
                     return `
                         <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 flex items-center justify-between gap-3">
                             <div class="min-w-0">
                                 <p class="text-xs font-bold text-slate-900 dark:text-white truncate">${c.code} — ${c.name}</p>
-                                <p class="text-[11px] text-slate-500">Semester ${c.semester} • ${c.sks} SKS • Modul ${modCount}/9</p>
+                                <p class="text-[11px] text-slate-500">Semester ${c.semester} • ${c.sks} SKS • Modul ${modCount}/9 ${mutu !== null ? `• Mutu ${mutu}` : ''}</p>
                             </div>
                             <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${c.grade ? 'bg-brand-100 text-brand-700 dark:bg-brand-950 dark:text-brand-300' : 'bg-slate-200/70 dark:bg-slate-700 text-slate-500'}">
                                 ${c.grade || '-'}
@@ -1780,12 +1801,14 @@
             grid.innerHTML = filtered.map(c => {
                 const modDone = c.tracker.modules.filter(Boolean).length;
                 const attDone = c.tracker.attendance.filter(Boolean).length;
+                const weight = c.grade && GRADE_WEIGHTS[c.grade] !== undefined ? GRADE_WEIGHTS[c.grade] : null;
+                const mutu = weight !== null ? (weight * c.sks) : null;
                 return `
                     <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between gap-4">
                         <div>
                             <div class="flex items-center justify-between gap-2">
                                 <span class="px-2.5 py-0.5 rounded-md bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400 text-[11px] font-bold">${c.code} • Smt ${c.semester}</span>
-                                <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800">${c.grade || 'Berjalan'}</span>
+                                <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800">${c.grade ? `${c.grade} (Mutu ${mutu})` : 'Berjalan'}</span>
                             </div>
                             <h3 class="text-base font-display font-bold text-slate-900 dark:text-white mt-2.5">${c.name}</h3>
                             <p class="text-xs text-slate-500 mt-1">${c.sks} SKS • Modul ${modDone}/9 • Absensi ${attDone}/8</p>
@@ -1864,11 +1887,11 @@
             showToast('Mata kuliah dihapus.');
         }
 
-        // ==================== 3. KALKULATOR IPK ====================
+        // ==================== 3. KALKULATOR IPK (SKALA UT) ====================
         function renderGPASection() {
             const stats = computeGPAStats();
             document.getElementById('gpa-page-ipk').textContent = stats.ipk.toFixed(2);
-            document.getElementById('gpa-page-sks').textContent = stats.gradedSks;
+            document.getElementById('gpa-page-sks').textContent = `${stats.gradedSks} SKS (${stats.totalPoints.toFixed(2).replace(/\.00$/, '')} Mutu)`;
             document.getElementById('gpa-page-predikat').textContent = stats.predikat;
 
             const tbody = document.getElementById('gpa-table-body');
@@ -1879,7 +1902,8 @@
 
             tbody.innerHTML = appState.courses.map(c => {
                 const weight = c.grade && GRADE_WEIGHTS[c.grade] !== undefined ? GRADE_WEIGHTS[c.grade] : null;
-                const mutu = weight !== null ? (weight * c.sks).toFixed(2) : '-';
+                const mutuNum = weight !== null ? (weight * c.sks) : null;
+                const mutuDisplay = mutuNum !== null ? Number(mutuNum.toFixed(2)).toString() : '-';
                 const options = ['', 'A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'D', 'E'].map(g =>
                     `<option value="${g}" ${c.grade === g ? 'selected' : ''}>${g || 'Belum Ada'}</option>`
                 ).join('');
@@ -1896,7 +1920,7 @@
                             </select>
                         </td>
                         <td class="py-3 px-4">${weight !== null ? weight.toFixed(2) : '-'}</td>
-                        <td class="py-3 px-4 font-bold">${mutu}</td>
+                        <td class="py-3 px-4 font-bold text-brand-600 dark:text-brand-400">${mutuDisplay}</td>
                     </tr>
                 `;
             }).join('');
@@ -2232,7 +2256,15 @@
             addXP(earnedXP, `Menyelesaikan Latihan Soal (Skor ${score})`);
         }
 
-        // ==================== 5. STUDY TRACKER ====================
+        // ==================== 5. STUDY TRACKER & INPUT NILAI UT ====================
+        function getLetterGradeBadgeColor(letter) {
+            if (letter.startsWith('A')) return 'bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-700';
+            if (letter.startsWith('B')) return 'bg-sky-100 text-sky-800 border-sky-300 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-700';
+            if (letter.startsWith('C')) return 'bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-700';
+            if (letter === 'D' || letter === 'E') return 'bg-rose-100 text-rose-800 border-rose-300 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-700';
+            return 'bg-slate-100 text-slate-600 border-slate-300 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700';
+        }
+
         function renderStudyTracker() {
             const semFilter = document.getElementById('tracker-semester-filter').value;
             const board = document.getElementById('study-tracker-board');
@@ -2244,6 +2276,8 @@
             }
 
             board.innerHTML = filtered.map(c => {
+                const utCalc = calculateUTCourseGrade(c);
+
                 const modHTML = c.tracker.modules.map((done, idx) => `
                     <button type="button" onclick="toggleTrackerField('${c.id}', 'modules', ${idx})"
                         class="px-2.5 py-1.5 rounded-lg text-xs font-bold border transition ${done ? 'bg-brand-600 text-white border-brand-600' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}">
@@ -2260,58 +2294,145 @@
 
                 const discHTML = DISCUSSION_SESSIONS.map(s => {
                     const done = Boolean(c.tracker.discussions[s]);
+                    const scoreVal = c.tracker.discussionScores[s] !== undefined && c.tracker.discussionScores[s] !== null ? c.tracker.discussionScores[s] : '';
                     return `
-                        <button type="button" onclick="toggleTrackerSessionMap('${c.id}', 'discussions', ${s})"
-                            class="px-2.5 py-1.5 rounded-lg text-xs font-bold border transition ${done ? 'bg-sky-600 text-white border-sky-600' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}">
-                            Diskusi ${s}
-                        </button>
+                        <div class="flex flex-col items-center gap-1.5">
+                            <button type="button" onclick="toggleTrackerSessionMap('${c.id}', 'discussions', ${s})"
+                                class="w-full px-2.5 py-1.5 rounded-lg text-xs font-bold border transition ${done ? 'bg-sky-600 text-white border-sky-600' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}">
+                                Diskusi ${s}
+                            </button>
+                            <input type="number" min="0" max="100" step="0.1" value="${scoreVal}" placeholder="Nilai"
+                                title="Nilai Diskusi Sesi ${s} (0-100)"
+                                onchange="updateTrackerScore('${c.id}', 'discussionScores', ${s}, this.value)"
+                                class="w-full max-w-[74px] px-2 py-1 text-center text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/90 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500">
+                        </div>
                     `;
                 }).join('');
 
                 const taskHTML = ASSIGNMENT_SESSIONS.map(s => {
                     const done = Boolean(c.tracker.assignments[s]);
+                    const scoreVal = c.tracker.assignmentScores[s] !== undefined && c.tracker.assignmentScores[s] !== null ? c.tracker.assignmentScores[s] : '';
                     return `
-                        <button type="button" onclick="toggleTrackerSessionMap('${c.id}', 'assignments', ${s})"
-                            class="px-2.5 py-1.5 rounded-lg text-xs font-bold border transition ${done ? 'bg-amber-500 text-white border-amber-500' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}">
-                            Tugas ${s}
-                        </button>
+                        <div class="flex flex-col items-center gap-1.5">
+                            <button type="button" onclick="toggleTrackerSessionMap('${c.id}', 'assignments', ${s})"
+                                class="w-full px-2.5 py-1.5 rounded-lg text-xs font-bold border transition ${done ? 'bg-amber-500 text-white border-amber-500' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}">
+                                Tugas ${s}
+                            </button>
+                            <input type="number" min="0" max="100" step="0.1" value="${scoreVal}" placeholder="Nilai"
+                                title="Nilai Tugas Sesi ${s} (0-100)"
+                                onchange="updateTrackerScore('${c.id}', 'assignmentScores', ${s}, this.value)"
+                                class="w-full max-w-[74px] px-2 py-1 text-center text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/90 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        </div>
                     `;
                 }).join('');
 
+                const uasScoreVal = c.tracker.uasScore !== undefined && c.tracker.uasScore !== null ? c.tracker.uasScore : '';
+
                 return `
                     <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 space-y-4">
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div class="flex flex-col md:flex-row md:items-start justify-between gap-4 pb-3 border-b border-slate-100 dark:border-slate-800">
                             <div>
-                                <span class="text-[11px] font-bold text-brand-600 dark:text-brand-400">${c.code} • Semester ${c.semester}</span>
-                                <h3 class="text-base font-display font-bold text-slate-900 dark:text-white">${c.name}</h3>
+                                <span class="text-[11px] font-bold text-brand-600 dark:text-brand-400">${c.code} • Semester ${c.semester} • ${c.sks} SKS</span>
+                                <h3 class="text-base sm:text-lg font-display font-bold text-slate-900 dark:text-white mt-0.5">${c.name}</h3>
+                                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+                                    <span>Absen: <b class="text-slate-700 dark:text-slate-200">${utCalc.attScore.toFixed(0)}</b></span>
+                                    <span>•</span>
+                                    <span>Rata-rata Diskusi: <b class="text-slate-700 dark:text-slate-200">${utCalc.discAvg.toFixed(1)}</b></span>
+                                    <span>•</span>
+                                    <span>Rata-rata Tugas: <b class="text-slate-700 dark:text-slate-200">${utCalc.taskAvg.toFixed(1)}</b></span>
+                                    <span>•</span>
+                                    <span>Nilai Tuton: <b class="text-brand-600 dark:text-brand-400">${utCalc.tutonScore.toFixed(1)}</b></span>
+                                </div>
                             </div>
-                            <button type="button" onclick="toggleCourseUAS('${c.id}')"
-                                class="px-3 py-1.5 rounded-xl text-xs font-bold border self-start ${c.tracker.uasDone ? 'bg-purple-600 text-white border-purple-600' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">
-                                ${c.tracker.uasDone ? '✓ UAS Selesai' : 'Tandai UAS Selesai'}
-                            </button>
+
+                            <div class="flex flex-col sm:items-end gap-2 shrink-0">
+                                <div class="flex items-center gap-2">
+                                    <div class="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-800 px-2.5 py-1 rounded-xl border border-slate-200 dark:border-slate-700">
+                                        <span class="text-[11px] font-semibold text-slate-500">Nilai UAS:</span>
+                                        <input type="number" min="0" max="100" step="0.1" value="${uasScoreVal}" placeholder="0-100"
+                                            onchange="updateCourseUASScore('${c.id}', this.value)"
+                                            class="w-14 text-center text-xs font-bold bg-transparent text-slate-900 dark:text-white focus:outline-none">
+                                    </div>
+                                    <button type="button" onclick="toggleCourseUAS('${c.id}')"
+                                        class="px-3.5 py-1.5 rounded-xl text-xs font-bold border transition ${c.tracker.uasDone ? 'bg-purple-600 text-white border-purple-600' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">
+                                        ${c.tracker.uasDone ? '✓ UAS Selesai' : 'Tandai UAS Selesai'}
+                                    </button>
+                                </div>
+
+                                <div class="flex flex-wrap items-center gap-2 px-3 py-1.5 rounded-xl border ${getLetterGradeBadgeColor(utCalc.letter)}">
+                                    <span class="text-[11px] font-semibold">Total Nilai UT:</span>
+                                    <span class="text-xs font-extrabold">${utCalc.hasData ? utCalc.finalNumeric.toFixed(2) : '0.00'}</span>
+                                    <span class="px-2 py-0.5 rounded-md bg-white/80 dark:bg-slate-900/70 text-xs font-display font-extrabold">
+                                        ${utCalc.letter}
+                                    </span>
+                                    ${utCalc.uasScore !== null && utCalc.uasScore < 30 ? `<span class="text-[10px] font-semibold text-rose-600 dark:text-rose-400">(UAS &lt; 30: Tuton tidak dihitung)</span>` : ''}
+                                    ${utCalc.uasScore !== null && c.grade !== utCalc.letter ? `
+                                        <button type="button" onclick="applyUTGradeToCourse('${c.id}')" class="ml-1 px-2 py-0.5 rounded bg-brand-600 text-white text-[10px] font-bold hover:bg-brand-700 transition" title="Simpan nilai huruf ini ke transkrip IPK">
+                                            Terapkan ke IPK
+                                        </button>
+                                    ` : ''}
+                                </div>
+                            </div>
                         </div>
 
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
                             <div>
                                 <p class="font-semibold text-slate-500 mb-1.5">Modul BMP (1 – 9)</p>
                                 <div class="flex flex-wrap gap-1.5">${modHTML}</div>
                             </div>
                             <div>
-                                <p class="font-semibold text-slate-500 mb-1.5">Absensi Tuton (Sesi 1 – 8)</p>
+                                <p class="font-semibold text-slate-500 mb-1.5">Absensi Tuton (Sesi 1 – 8 • Bobot 20% Tuton)</p>
                                 <div class="flex flex-wrap gap-1.5">${attHTML}</div>
                             </div>
                             <div>
-                                <p class="font-semibold text-slate-500 mb-1.5">Diskusi Tuton (Sesi 1, 2, 4, 6, 8)</p>
-                                <div class="flex flex-wrap gap-1.5">${discHTML}</div>
+                                <p class="font-semibold text-slate-500 mb-1.5">Diskusi Tuton &amp; Nilai (Sesi 1, 2, 4, 6, 8 • Bobot 30% Tuton)</p>
+                                <div class="grid grid-cols-5 gap-1.5">${discHTML}</div>
                             </div>
                             <div>
-                                <p class="font-semibold text-slate-500 mb-1.5">Tugas Tutorial (Sesi 3, 5, 7)</p>
-                                <div class="flex flex-wrap gap-1.5">${taskHTML}</div>
+                                <p class="font-semibold text-slate-500 mb-1.5">Tugas Tutorial &amp; Nilai (Sesi 3, 5, 7 • Bobot 50% Tuton)</p>
+                                <div class="grid grid-cols-3 sm:grid-cols-5 gap-1.5">${taskHTML}</div>
                             </div>
                         </div>
                     </div>
                 `;
             }).join('');
+        }
+
+        function updateTrackerScore(courseId, scoreMapKey, sessionNum, rawVal) {
+            const c = appState.courses.find(item => item.id === courseId);
+            if (!c) return;
+            if (rawVal === '' || rawVal === null) {
+                c.tracker[scoreMapKey][sessionNum] = '';
+            } else {
+                const clamped = Math.max(0, Math.min(100, Number(rawVal)));
+                c.tracker[scoreMapKey][sessionNum] = clamped;
+                const toggleMapKey = scoreMapKey === 'discussionScores' ? 'discussions' : 'assignments';
+                if (!c.tracker[toggleMapKey][sessionNum] && clamped > 0) {
+                    c.tracker[toggleMapKey][sessionNum] = true;
+                }
+            }
+            checkPermanentQuestsAndAchievements();
+            saveAppState();
+            updateGlobalHeaderAndSidebar();
+            renderStudyTracker();
+        }
+
+        function updateCourseUASScore(courseId, rawVal) {
+            const c = appState.courses.find(item => item.id === courseId);
+            if (!c) return;
+            if (rawVal === '' || rawVal === null) {
+                c.tracker.uasScore = '';
+            } else {
+                const clamped = Math.max(0, Math.min(100, Number(rawVal)));
+                c.tracker.uasScore = clamped;
+                if (!c.tracker.uasDone && clamped > 0) {
+                    c.tracker.uasDone = true;
+                }
+            }
+            checkPermanentQuestsAndAchievements();
+            saveAppState();
+            updateGlobalHeaderAndSidebar();
+            renderStudyTracker();
         }
 
         function toggleTrackerField(courseId, arrayKey, index) {
@@ -2355,7 +2476,7 @@
         // Focus Timer
         function updateTimerDisplay() {
             const m = String(Math.floor(timerSecondsLeft / 60)).padStart(2, '0');
-            const s = String(timerSecondsLeft % 60).padStart(2, '0');
+            const s = String(timerSecondsLeft % 60)).padStart(2, '0');
             const el = document.getElementById('focus-timer-display');
             if (el) el.textContent = `${m}:${s}`;
         }
@@ -2451,7 +2572,6 @@
                 `;
             }).join('');
 
-            // Render Final Mythic Achievement
             const finalContainer = document.getElementById('final-achievement-container');
             if (finalAch && finalContainer) {
                 const unlocked = appState.unlockedAchievements.includes(finalAch.id);
@@ -2495,7 +2615,7 @@
             }
         }
 
-        // ==================== 7. PROFIL MAHASISWA (TANPA LINI MASA) ====================
+        // ==================== 7. PROFIL MAHASISWA ====================
         function renderProfileSection() {
             const stats = computeGPAStats();
             const level = Math.floor(appState.xp / 100) + 1;
@@ -2520,9 +2640,15 @@
                                 <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">NIM: ${currentUser.nim} • Program Studi ${currentUser.major} • Semester ${currentUser.semester}</p>
                             </div>
                         </div>
-                        <button type="button" onclick="navigateTo('settings')" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 self-start">
-                            Edit Biodata
-                        </button>
+                        <div class="flex flex-wrap items-center gap-2 self-start">
+                            <button type="button" onclick="navigateTo('settings')" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800">
+                                Edit Biodata
+                            </button>
+                            <button type="button" onclick="logoutUser()" class="px-4 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200/70 dark:border-rose-900/60 text-xs font-bold hover:bg-rose-100 flex items-center gap-1.5">
+                                <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                                <span>Keluar Akun</span>
+                            </button>
+                        </div>
                     </div>
 
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
@@ -2603,7 +2729,7 @@
             saveAppState();
             updateGlobalHeaderAndSidebar();
             navigateTo('dashboard');
-            showToast('Data berhasil direset ke kondisi awal.');
+            showToast('Data berhasil direset ke contoh KHS UT.');
         }
 
         // ==================== MODAL UTILITIES ====================
@@ -2622,7 +2748,6 @@
             el.classList.remove('flex');
         }
 
-        // Close notification dropdown when clicking outside
         document.addEventListener('click', (e) => {
             const wrapper = document.getElementById('notification-wrapper');
             const dropdown = document.getElementById('notification-dropdown');

@@ -1,0 +1,2650 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KampusQuest — Personal Academic RPG Workspace</title>
+
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Mammoth.js untuk membaca file Word (.docx) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+
+    <!-- PDF.js untuk membaca file PDF (.pdf) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+    <!-- Konfigurasi Tailwind -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            200: '#c7d2fe',
+                            300: '#a5b4fc',
+                            400: '#818cf8',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            800: '#3730a3',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        h1, h2, h3, h4, .font-display { font-family: 'Plus Jakarta Sans', sans-serif; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.6); }
+
+        @keyframes floatUpFade {
+            0% { opacity: 0; transform: translateY(12px) scale(0.95); }
+            15% { opacity: 1; transform: translateY(0) scale(1); }
+            85% { opacity: 1; transform: translateY(-4px) scale(1); }
+            100% { opacity: 0; transform: translateY(-16px) scale(0.98); }
+        }
+        .xp-toast-anim { animation: floatUpFade 2.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white !important; color: black !important; }
+            main { margin: 0 !important; padding: 0 !important; width: 100% !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-brand-500 selection:text-white transition-colors duration-200">
+
+    <!-- ==================== AUTHENTICATION SCREEN ==================== -->
+    <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-100 via-indigo-50/40 to-slate-100 dark:from-slate-950 dark:via-indigo-950/20 dark:to-slate-950">
+        <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xl shadow-slate-200/40 dark:shadow-none p-7 sm:p-8">
+            <!-- Brand Name Header (Klik 3x untuk pintasan autofill Admin) -->
+            <div onclick="handleSecretAdminTrigger()" class="flex flex-col items-center text-center mb-6 cursor-pointer select-none">
+                <span class="font-display font-extrabold text-2xl sm:text-3xl tracking-tight text-slate-900 dark:text-white">
+                    Kampus<span class="text-brand-600 dark:text-brand-400">Quest</span>
+                </span>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Personal Academic &amp; Study RPG Workspace</p>
+            </div>
+
+            <!-- Tabs Login / Register -->
+            <div class="grid grid-cols-2 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl mb-5 text-xs font-semibold">
+                <button type="button" id="tab-login-btn" onclick="switchAuthTab('login')" class="py-2 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition">
+                    Masuk Akun
+                </button>
+                <button type="button" id="tab-register-btn" onclick="switchAuthTab('register')" class="py-2 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white transition">
+                    Daftar Mahasiswa
+                </button>
+            </div>
+
+            <!-- Form Login -->
+            <form id="login-form" onsubmit="handleLoginSubmit(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">NIM atau Email Mahasiswa</label>
+                    <input type="text" id="login-identifier" required placeholder="Masukkan NIM atau email Anda"
+                        class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Kata Sandi</label>
+                    <input type="password" id="login-password" required placeholder="••••••••"
+                        class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+                <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2">
+                    <i data-lucide="log-in" class="w-4 h-4"></i>
+                    <span>Masuk ke KampusQuest</span>
+                </button>
+            </form>
+
+            <!-- Form Register -->
+            <form id="register-form" onsubmit="handleRegisterSubmit(event)" class="space-y-3.5 hidden">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Nama Lengkap Mahasiswa</label>
+                    <input type="text" id="reg-name" required placeholder="Contoh: Raka Pratama"
+                        class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">NIM</label>
+                        <input type="text" id="reg-nim" required placeholder="048291045"
+                            class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Semester</label>
+                        <select id="reg-semester" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <option value="1">Semester 1</option>
+                            <option value="2">Semester 2</option>
+                            <option value="3" selected>Semester 3</option>
+                            <option value="4">Semester 4</option>
+                            <option value="5">Semester 5</option>
+                            <option value="6">Semester 6</option>
+                            <option value="7">Semester 7</option>
+                            <option value="8">Semester 8</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Program Studi</label>
+                    <input type="text" id="reg-major" required placeholder="Contoh: Sistem Informasi"
+                        class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Kata Sandi</label>
+                    <input type="password" id="reg-password" required placeholder="Minimal 4 karakter"
+                        class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+                <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition">
+                    Buat Akun &amp; Mulai
+                </button>
+            </form>
+
+            <!-- Demo Account Shortcut -->
+            <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800">
+                <button type="button" onclick="loginAsDemoMahasiswa()" class="w-full py-2 px-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300 transition flex items-center justify-center gap-2">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5 text-brand-500"></i>
+                    <span>Masuk Cepat dengan Akun Demo Mahasiswa</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MAIN WORKSPACE SHELL ==================== -->
+    <div id="app-shell" class="hidden min-h-screen flex flex-col">
+
+        <!-- TOP NAVIGATION BAR (Samping Kiri Nama Website: Ikon Menu | Kanan: Notifikasi & Tema) -->
+        <header class="no-print sticky top-0 z-30 h-14 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200/80 dark:border-slate-800 px-3 sm:px-6 flex items-center justify-between gap-2">
+            <!-- Kiri: Nama Website + Deretan Ikon Navigasi Menu -->
+            <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+                <button type="button" onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0" title="Menu Sidebar">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+
+                <!-- Brand Name -->
+                <button type="button" onclick="navigateTo('dashboard')" class="flex items-center gap-1.5 shrink-0 pr-3 sm:border-r border-slate-200 dark:border-slate-800" title="KampusQuest Beranda">
+                    <span class="font-display font-extrabold text-base sm:text-lg tracking-tight text-slate-900 dark:text-white">
+                        Kampus<span class="text-brand-600 dark:text-brand-400">Quest</span>
+                    </span>
+                </button>
+
+                <!-- Quick Menu Icons beside Brand Name -->
+                <nav class="flex items-center gap-1 overflow-x-auto py-1" aria-label="Navigasi Cepat Atas">
+                    <button type="button" onclick="navigateTo('dashboard')" data-top-nav="dashboard" title="Ringkasan"
+                        class="top-nav-btn p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition shrink-0">
+                        <i data-lucide="home" class="w-4 h-4"></i>
+                    </button>
+                    <button type="button" onclick="navigateTo('courses')" data-top-nav="courses" title="Mata Kuliah"
+                        class="top-nav-btn p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition shrink-0">
+                        <i data-lucide="library" class="w-4 h-4"></i>
+                    </button>
+                    <button type="button" onclick="navigateTo('gpa')" data-top-nav="gpa" title="Kalkulator IPK"
+                        class="top-nav-btn p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition shrink-0">
+                        <i data-lucide="calculator" class="w-4 h-4"></i>
+                    </button>
+                    <button type="button" onclick="navigateTo('qbank')" data-top-nav="qbank" title="Bank Soal"
+                        class="top-nav-btn p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition shrink-0">
+                        <i data-lucide="file-question" class="w-4 h-4"></i>
+                    </button>
+                    <button type="button" onclick="navigateTo('tracker')" data-top-nav="tracker" title="Study Tracker"
+                        class="top-nav-btn p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition shrink-0">
+                        <i data-lucide="check-square" class="w-4 h-4"></i>
+                    </button>
+                    <button type="button" onclick="navigateTo('achievements')" data-top-nav="achievements" title="Achievement"
+                        class="top-nav-btn p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition shrink-0">
+                        <i data-lucide="award" class="w-4 h-4"></i>
+                    </button>
+                    <button type="button" onclick="navigateTo('profile')" data-top-nav="profile" title="Profil Mahasiswa"
+                        class="top-nav-btn p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition shrink-0">
+                        <i data-lucide="user" class="w-4 h-4"></i>
+                    </button>
+                    <button type="button" onclick="navigateTo('settings')" data-top-nav="settings" title="Pengaturan Data"
+                        class="top-nav-btn p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition shrink-0">
+                        <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Kanan: XP Pill + Notifikasi + Theme Toggle -->
+            <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+                <div class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-950/50 border border-amber-200/80 dark:border-amber-800/60 text-xs font-semibold text-amber-700 dark:text-amber-300">
+                    <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-500"></i>
+                    <span id="header-xp-badge">Lv.1 • 0 XP</span>
+                </div>
+
+                <!-- Notification Bell Button -->
+                <div class="relative" id="notification-wrapper">
+                    <button type="button" onclick="toggleNotificationPanel()" id="notif-bell-btn" title="Notifikasi XP, Level &amp; Achievement"
+                        class="relative p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+                        <i data-lucide="bell" class="w-4 h-4"></i>
+                        <span id="notif-unread-badge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center shadow-sm">0</span>
+                    </button>
+
+                    <!-- Notification Dropdown Panel -->
+                    <div id="notification-dropdown" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden z-50">
+                        <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                            <div>
+                                <h4 class="text-sm font-bold text-slate-900 dark:text-white">Notifikasi Aktivitas</h4>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400">Pendapatan XP, kenaikan level &amp; achievement</p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="markAllNotificationsRead()" class="text-[11px] font-semibold text-brand-600 dark:text-brand-400 hover:underline">Tandai dibaca</button>
+                                <button type="button" onclick="clearAllNotifications()" class="text-[11px] font-semibold text-slate-400 hover:text-rose-500">Hapus</button>
+                            </div>
+                        </div>
+                        <div id="notification-list" class="max-h-80 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800"></div>
+                    </div>
+                </div>
+
+                <!-- Dark/Light Theme Button -->
+                <button type="button" onclick="toggleTheme()" id="theme-toggle-btn" title="Ganti Tema Gelap / Terang"
+                    class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+                    <i data-lucide="moon" id="theme-icon-moon" class="w-4 h-4"></i>
+                    <i data-lucide="sun" id="theme-icon-sun" class="w-4 h-4 hidden text-amber-400"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- BODY LAYOUT: SIDEBAR + MAIN -->
+        <div class="flex flex-1 relative">
+            <!-- Mobile Backdrop -->
+            <div id="sidebar-backdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
+            <!-- SIDEBAR NAVIGATION -->
+            <aside id="sidebar" class="no-print fixed lg:sticky top-14 left-0 z-40 h-[calc(100vh-3.5rem)] w-64 bg-white dark:bg-slate-900 border-r border-slate-200/80 dark:border-slate-800 flex flex-col justify-between transition-transform duration-200 -translate-x-full lg:translate-x-0">
+                <div class="p-4 overflow-y-auto space-y-5">
+                    <!-- Student Card (Klik untuk ke Profil) -->
+                    <div onclick="navigateTo('profile')" class="p-3.5 rounded-2xl bg-gradient-to-br from-brand-50 to-indigo-50/60 dark:from-slate-800 dark:to-slate-800/60 border border-brand-100 dark:border-slate-700/80 cursor-pointer hover:border-brand-300 dark:hover:border-brand-600 transition">
+                        <div class="flex items-center gap-3">
+                            <div id="sidebar-avatar" class="w-10 h-10 rounded-xl bg-brand-600 text-white font-display font-bold text-sm flex items-center justify-center shrink-0">
+                                MH
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p id="sidebar-user-name" class="text-sm font-bold text-slate-900 dark:text-white truncate">Mahasiswa</p>
+                                <p id="sidebar-user-nim" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">NIM • Semester 3</p>
+                            </div>
+                        </div>
+                        <div class="mt-2.5 flex items-center justify-between text-[11px]">
+                            <span id="sidebar-role-pill" class="px-2 py-0.5 rounded-md font-semibold bg-white dark:bg-slate-900 text-brand-600 dark:text-brand-400 border border-brand-200/60 dark:border-slate-700">Mahasiswa</span>
+                            <span id="sidebar-level-text" class="font-bold text-slate-700 dark:text-slate-200">Level 1</span>
+                        </div>
+                        <div class="mt-2 w-full h-1.5 rounded-full bg-slate-200/80 dark:bg-slate-700 overflow-hidden">
+                            <div id="sidebar-xp-bar" class="h-full bg-brand-600 rounded-full transition-all duration-300" style="width: 10%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Navigation Links -->
+                    <nav class="space-y-1">
+                        <button type="button" onclick="navigateTo('dashboard')" data-nav="dashboard" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                            <i data-lucide="home" class="w-4 h-4"></i>
+                            <span>Ringkasan</span>
+                        </button>
+                        <button type="button" onclick="navigateTo('courses')" data-nav="courses" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                            <i data-lucide="library" class="w-4 h-4"></i>
+                            <span>Mata Kuliah</span>
+                        </button>
+                        <button type="button" onclick="navigateTo('gpa')" data-nav="gpa" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                            <i data-lucide="calculator" class="w-4 h-4"></i>
+                            <span>Kalkulator IPK</span>
+                        </button>
+                        <button type="button" onclick="navigateTo('qbank')" data-nav="qbank" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                            <i data-lucide="file-question" class="w-4 h-4"></i>
+                            <span>Bank Soal</span>
+                        </button>
+                        <button type="button" onclick="navigateTo('tracker')" data-nav="tracker" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                            <i data-lucide="check-square" class="w-4 h-4"></i>
+                            <span>Study Tracker</span>
+                        </button>
+                        <button type="button" onclick="navigateTo('achievements')" data-nav="achievements" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                            <i data-lucide="award" class="w-4 h-4"></i>
+                            <span>Achievement RPG</span>
+                        </button>
+                        <button type="button" onclick="navigateTo('profile')" data-nav="profile" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                            <i data-lucide="user" class="w-4 h-4"></i>
+                            <span>Profil Mahasiswa</span>
+                        </button>
+                        <button type="button" onclick="navigateTo('settings')" data-nav="settings" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                            <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+                            <span>Pengaturan Data</span>
+                        </button>
+                    </nav>
+                </div>
+
+                <!-- Sidebar Footer -->
+                <div class="p-4 border-t border-slate-100 dark:border-slate-800">
+                    <button type="button" onclick="logoutUser()" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                        <span>Keluar Akun</span>
+                    </button>
+                </div>
+            </aside>
+
+            <!-- MAIN CONTENT -->
+            <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full space-y-6">
+
+                <!-- 1. SECTION: RINGKASAN (DASHBOARD) -->
+                <section id="section-dashboard" class="app-section space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h1 id="dash-greeting" class="text-xl sm:text-2xl font-display font-extrabold text-slate-900 dark:text-white">Selamat Datang di KampusQuest!</h1>
+                            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">Pantau progres kuliah, selesaikan misi semester, dan kumpulkan XP.</p>
+                        </div>
+                        <button type="button" id="daily-checkin-btn" onclick="claimDailyCheckIn()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-2 self-start sm:self-auto">
+                            <i data-lucide="flame" class="w-4 h-4"></i>
+                            <span id="daily-checkin-label">Klaim Absen Harian (+25 XP)</span>
+                        </button>
+                    </div>
+
+                    <!-- KPI Cards -->
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                        <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800">
+                            <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">IPK Kumulatif</p>
+                            <p id="kpi-gpa" class="text-2xl sm:text-3xl font-display font-extrabold text-brand-600 dark:text-brand-400 mt-1">0.00</p>
+                            <p id="kpi-gpa-predikat" class="text-[11px] font-medium text-slate-500 mt-1">Belum ada nilai</p>
+                        </div>
+                        <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800">
+                            <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Total SKS</p>
+                            <p id="kpi-sks" class="text-2xl sm:text-3xl font-display font-extrabold text-slate-900 dark:text-white mt-1">0</p>
+                            <p id="kpi-courses-count" class="text-[11px] font-medium text-slate-500 mt-1">0 Mata Kuliah</p>
+                        </div>
+                        <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800">
+                            <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Level &amp; XP</p>
+                            <p id="kpi-level" class="text-2xl sm:text-3xl font-display font-extrabold text-amber-500 mt-1">Lv.1</p>
+                            <p id="kpi-xp-detail" class="text-[11px] font-medium text-slate-500 mt-1">0 XP • Streak 0 Hari</p>
+                        </div>
+                        <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800">
+                            <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Achievement RPG</p>
+                            <p id="kpi-achievements" class="text-2xl sm:text-3xl font-display font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">0 / 25</p>
+                            <p class="text-[11px] font-medium text-slate-500 mt-1">Lencana terbuka</p>
+                        </div>
+                    </div>
+
+                    <!-- MISI PERMANEN SEMESTER 1 - 8 -->
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="px-2 py-0.5 rounded-md bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400 text-[11px] font-bold">QUEST PERMANEN</span>
+                                    <h2 class="text-base sm:text-lg font-display font-bold text-slate-900 dark:text-white">Misi Tuton Semester 1 – 8</h2>
+                                </div>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Selesaikan Absensi Sesi 1–8, Diskusi (Sesi 1, 2, 4, 6, 8), dan Tugas (Sesi 3, 5, 7) untuk setiap semester.</p>
+                            </div>
+                            <span id="perm-quest-summary" class="text-xs font-bold text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-950/40 px-3 py-1.5 rounded-xl self-start">0 / 24 Misi Tuntas</span>
+                        </div>
+
+                        <!-- Semester 1 - 8 Selector Tabs -->
+                        <div id="perm-semester-tabs" class="flex items-center gap-1.5 overflow-x-auto pb-1"></div>
+
+                        <!-- 3 Permanent Quests Container for Selected Semester -->
+                        <div id="perm-semester-quests-list" class="grid grid-cols-1 md:grid-cols-3 gap-3.5"></div>
+                    </div>
+
+                    <!-- Recent Courses & Quick Actions -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                        <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-sm font-display font-bold text-slate-900 dark:text-white">Daftar Mata Kuliah Terdaftar</h3>
+                                <button type="button" onclick="navigateTo('courses')" class="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline">Kelola Semua →</button>
+                            </div>
+                            <div id="dash-courses-list" class="space-y-2.5"></div>
+                        </div>
+
+                        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 flex flex-col justify-between space-y-4">
+                            <div>
+                                <h3 class="text-sm font-display font-bold text-slate-900 dark:text-white mb-3">Aksi Cepat</h3>
+                                <div class="space-y-2">
+                                    <button type="button" onclick="openCourseModal()" class="w-full py-2.5 px-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-brand-50 dark:hover:bg-brand-950/40 text-left text-xs font-semibold flex items-center justify-between transition">
+                                        <span>+ Tambah Mata Kuliah Baru</span>
+                                        <i data-lucide="plus-circle" class="w-4 h-4 text-brand-600"></i>
+                                    </button>
+                                    <button type="button" onclick="navigateTo('tracker')" class="w-full py-2.5 px-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-brand-50 dark:hover:bg-brand-950/40 text-left text-xs font-semibold flex items-center justify-between transition">
+                                        <span>Update Absensi, Diskusi &amp; Tugas</span>
+                                        <i data-lucide="check-square" class="w-4 h-4 text-emerald-600"></i>
+                                    </button>
+                                    <button type="button" onclick="openQuizSetupModal()" class="w-full py-2.5 px-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-brand-50 dark:hover:bg-brand-950/40 text-left text-xs font-semibold flex items-center justify-between transition">
+                                        <span>Mulai Latihan Soal (+XP)</span>
+                                        <i data-lucide="play" class="w-4 h-4 text-amber-500"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/50">
+                                <p class="text-[11px] font-bold text-brand-700 dark:text-brand-300">Tips KampusQuest</p>
+                                <p class="text-[11px] text-slate-600 dark:text-slate-400 mt-1">Tuntaskan seluruh absensi, diskusi, dan tugas di Semester 1 sampai 8 untuk membuka Final Achievement!</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. SECTION: MATA KULIAH -->
+                <section id="section-courses" class="app-section hidden space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h1 class="text-xl sm:text-2xl font-display font-extrabold text-slate-900 dark:text-white">Manajemen Mata Kuliah</h1>
+                            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Kelola mata kuliah tiap semester, SKS, dan nilai akhir.</p>
+                        </div>
+                        <button type="button" onclick="openCourseModal()" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-2 self-start">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span>Tambah Mata Kuliah</span>
+                        </button>
+                    </div>
+
+                    <!-- Filters -->
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <input type="text" id="course-search-input" oninput="renderCoursesSection()" placeholder="Cari kode atau nama mata kuliah..."
+                            class="flex-1 px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        <select id="course-semester-filter" onchange="renderCoursesSection()" class="px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+                            <option value="all">Semua Semester</option>
+                            <option value="1">Semester 1</option>
+                            <option value="2">Semester 2</option>
+                            <option value="3">Semester 3</option>
+                            <option value="4">Semester 4</option>
+                            <option value="5">Semester 5</option>
+                            <option value="6">Semester 6</option>
+                            <option value="7">Semester 7</option>
+                            <option value="8">Semester 8</option>
+                        </select>
+                    </div>
+
+                    <div id="courses-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                </section>
+
+                <!-- 3. SECTION: KALKULATOR IPK -->
+                <section id="section-gpa" class="app-section hidden space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h1 class="text-xl sm:text-2xl font-display font-extrabold text-slate-900 dark:text-white">Kalkulator &amp; Transkrip IPK</h1>
+                            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Simulasikan perubahan nilai huruf dan cetak transkrip sementara.</p>
+                        </div>
+                        <button type="button" onclick="window.print()" class="no-print px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs sm:text-sm font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition flex items-center gap-2 self-start">
+                            <i data-lucide="printer" class="w-4 h-4"></i>
+                            <span>Cetak Transkrip</span>
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800">
+                            <p class="text-xs font-semibold text-slate-500">IPK Kumulatif</p>
+                            <p id="gpa-page-ipk" class="text-3xl font-display font-extrabold text-brand-600 dark:text-brand-400 mt-1">0.00</p>
+                        </div>
+                        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800">
+                            <p class="text-xs font-semibold text-slate-500">Total SKS Lulus</p>
+                            <p id="gpa-page-sks" class="text-3xl font-display font-extrabold text-slate-900 dark:text-white mt-1">0</p>
+                        </div>
+                        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800">
+                            <p class="text-xs font-semibold text-slate-500">Predikat Kelulusan</p>
+                            <p id="gpa-page-predikat" class="text-xl font-display font-extrabold text-emerald-600 dark:text-emerald-400 mt-2">-</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-sm">
+                                <thead>
+                                    <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-xs font-bold text-slate-600 dark:text-slate-300">
+                                        <th class="py-3 px-4">Kode</th>
+                                        <th class="py-3 px-4">Mata Kuliah</th>
+                                        <th class="py-3 px-4">Smt</th>
+                                        <th class="py-3 px-4">SKS</th>
+                                        <th class="py-3 px-4">Nilai Huruf</th>
+                                        <th class="py-3 px-4">Bobot</th>
+                                        <th class="py-3 px-4">Mutu</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="gpa-table-body" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4. SECTION: BANK SOAL -->
+                <section id="section-qbank" class="app-section hidden space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h1 class="text-xl sm:text-2xl font-display font-extrabold text-slate-900 dark:text-white">Bank Soal &amp; Arena Latihan</h1>
+                            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Latihan ujian mode santai atau simulasi ujian sesungguhnya.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="openQuizSetupModal()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-2">
+                                <i data-lucide="play" class="w-4 h-4"></i>
+                                <span>Mulai Latihan Soal (+XP)</span>
+                            </button>
+                            <button type="button" id="admin-add-question-btn" onclick="openQuestionModal()" class="hidden px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-2">
+                                <i data-lucide="plus" class="w-4 h-4"></i>
+                                <span>Tambah / Import Soal (Admin)</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <select id="qbank-course-filter" onchange="renderQuestionBank()" class="px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+                            <option value="all">Semua Mata Kuliah</option>
+                        </select>
+                        <input type="text" id="qbank-search-input" oninput="renderQuestionBank()" placeholder="Cari pertanyaan..."
+                            class="flex-1 px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+
+                    <div id="qbank-list" class="space-y-3"></div>
+                </section>
+
+                <!-- 5. SECTION: STUDY TRACKER -->
+                <section id="section-tracker" class="app-section hidden space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h1 class="text-xl sm:text-2xl font-display font-extrabold text-slate-900 dark:text-white">Study Tracker &amp; Progres Tuton</h1>
+                            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Centang Modul BMP 1–9, Absensi Sesi 1–8, Diskusi (1,2,4,6,8), dan Tugas (3,5,7).</p>
+                        </div>
+                        <!-- Focus Timer Widget -->
+                        <div class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 self-start">
+                            <i data-lucide="timer" class="w-4 h-4 text-brand-600"></i>
+                            <span id="focus-timer-display" class="font-mono font-bold text-sm">25:00</span>
+                            <button type="button" id="focus-timer-btn" onclick="toggleFocusTimer()" class="px-2.5 py-1 rounded-lg bg-brand-600 text-white text-xs font-semibold">Mulai</button>
+                            <button type="button" onclick="resetFocusTimer()" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Reset</button>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-xs font-semibold text-slate-500">Filter Semester:</span>
+                        <select id="tracker-semester-filter" onchange="renderStudyTracker()" class="px-3 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+                            <option value="all">Semua Semester</option>
+                            <option value="1">Semester 1</option>
+                            <option value="2">Semester 2</option>
+                            <option value="3">Semester 3</option>
+                            <option value="4">Semester 4</option>
+                            <option value="5">Semester 5</option>
+                            <option value="6">Semester 6</option>
+                            <option value="7">Semester 7</option>
+                            <option value="8">Semester 8</option>
+                        </select>
+                    </div>
+
+                    <div id="study-tracker-board" class="space-y-4"></div>
+                </section>
+
+                <!-- 6. SECTION: ACHIEVEMENT RPG -->
+                <section id="section-achievements" class="app-section hidden space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white p-6 rounded-2xl border border-indigo-500/30 shadow-lg">
+                        <div>
+                            <span class="px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[11px] font-bold uppercase tracking-wider">Hall of Fame KampusQuest</span>
+                            <h1 class="text-xl sm:text-2xl font-display font-extrabold mt-2">Galeri Achievement RPG</h1>
+                            <p class="text-xs sm:text-sm text-indigo-200/80 mt-1">Kumpulkan lencana petualangan akademik, selesaikan tiap semester, dan raih gelar tertinggi!</p>
+                        </div>
+                        <div class="bg-white/10 backdrop-blur px-4 py-3 rounded-xl border border-white/15 shrink-0">
+                            <p class="text-[11px] text-indigo-200 uppercase font-semibold">Total Lencana Terbuka</p>
+                            <p id="ach-page-counter" class="text-2xl font-display font-extrabold text-amber-400 mt-0.5">0 / 25</p>
+                        </div>
+                    </div>
+
+                    <!-- Standard & Semester Achievements Grid -->
+                    <div id="achievements-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+                    <!-- Final Mythic Achievement Card -->
+                    <div id="final-achievement-container"></div>
+                </section>
+
+                <!-- 7. SECTION: PROFIL MAHASISWA (Tanpa Lini Masa) -->
+                <section id="section-profile" class="app-section hidden space-y-6">
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-display font-extrabold text-slate-900 dark:text-white">Profil Mahasiswa</h1>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Informasi identitas akademik, status level, dan ringkasan pencapaian.</p>
+                    </div>
+                    <div id="profile-content-card"></div>
+                </section>
+
+                <!-- 8. SECTION: PENGATURAN DATA -->
+                <section id="section-settings" class="app-section hidden space-y-6">
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-display font-extrabold text-slate-900 dark:text-white">Pengaturan Profil &amp; Cadangan Data</h1>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Perbarui biodata mahasiswa atau ekspor/impor data lokal Anda.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <form onsubmit="saveProfileSettings(event)" class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 space-y-4">
+                            <h3 class="text-base font-display font-bold">Biodata Mahasiswa</h3>
+                            <div>
+                                <label class="block text-xs font-semibold mb-1">Nama Lengkap</label>
+                                <input type="text" id="set-name" required class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold mb-1">NIM</label>
+                                    <input type="text" id="set-nim" required class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold mb-1">Semester Aktif</label>
+                                    <select id="set-semester" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+                                        <option value="1">Semester 1</option>
+                                        <option value="2">Semester 2</option>
+                                        <option value="3">Semester 3</option>
+                                        <option value="4">Semester 4</option>
+                                        <option value="5">Semester 5</option>
+                                        <option value="6">Semester 6</option>
+                                        <option value="7">Semester 7</option>
+                                        <option value="8">Semester 8</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold mb-1">Program Studi</label>
+                                <input type="text" id="set-major" required class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+                            </div>
+                            <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold">Simpan Perubahan</button>
+                        </form>
+
+                        <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 space-y-4">
+                            <h3 class="text-base font-display font-bold">Cadangan &amp; Reset Data</h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Simpan seluruh progres ke file JSON atau pulihkan dari file cadangan.</p>
+                            <div class="flex flex-wrap gap-3">
+                                <button type="button" onclick="exportBackupJSON()" class="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-700 text-white text-xs font-semibold flex items-center gap-2">
+                                    <i data-lucide="download" class="w-4 h-4"></i>
+                                    <span>Ekspor Cadangan JSON</span>
+                                </button>
+                                <label class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold cursor-pointer flex items-center gap-2">
+                                    <i data-lucide="upload" class="w-4 h-4"></i>
+                                    <span>Impor JSON</span>
+                                    <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden">
+                                </label>
+                            </div>
+                            <div class="pt-4 border-t border-slate-100 dark:border-slate-800">
+                                <button type="button" onclick="resetToDemoData()" class="px-4 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 text-xs font-semibold hover:bg-rose-100 transition">
+                                    Reset ke Data Awal Demo
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: TAMBAH / EDIT MATA KULIAH ==================== -->
+    <div id="course-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+        <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 id="course-modal-title" class="text-base font-display font-bold">Tambah Mata Kuliah</h3>
+                <button type="button" onclick="closeModal('course-modal')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <form onsubmit="saveCourseForm(event)" class="space-y-3.5">
+                <input type="hidden" id="course-edit-id">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Kode MK</label>
+                        <input type="text" id="course-code" required placeholder="MSIM4301" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 uppercase">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Semester</label>
+                        <select id="course-semester" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+                            <option value="1">Semester 1</option>
+                            <option value="2">Semester 2</option>
+                            <option value="3" selected>Semester 3</option>
+                            <option value="4">Semester 4</option>
+                            <option value="5">Semester 5</option>
+                            <option value="6">Semester 6</option>
+                            <option value="7">Semester 7</option>
+                            <option value="8">Semester 8</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1">Nama Mata Kuliah</label>
+                    <input type="text" id="course-name" required placeholder="Contoh: Sistem Basis Data" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Jumlah SKS</label>
+                        <input type="number" id="course-sks" min="1" max="6" value="3" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Nilai Huruf</label>
+                        <select id="course-grade" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+                            <option value="">Belum Ada Nilai</option>
+                            <option value="A">A (4.00)</option>
+                            <option value="A-">A- (3.75)</option>
+                            <option value="B+">B+ (3.50)</option>
+                            <option value="B">B (3.00)</option>
+                            <option value="B-">B- (2.75)</option>
+                            <option value="C+">C+ (2.50)</option>
+                            <option value="C">C (2.00)</option>
+                            <option value="D">D (1.00)</option>
+                            <option value="E">E (0.00)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('course-modal')" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold">Simpan Mata Kuliah</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: TAMBAH / IMPORT SOAL (ADMIN ONLY) ==================== -->
+    <div id="question-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+        <div class="w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-display font-bold">Tambah Soal Latihan (Administrator)</h3>
+                <button type="button" onclick="closeModal('question-modal')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- Mode Switcher: Manual vs Import File -->
+            <div class="grid grid-cols-2 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs font-semibold">
+                <button type="button" id="qinput-tab-manual" onclick="switchQuestionInputMode('manual')" class="py-2 rounded-lg bg-white dark:bg-slate-700 shadow-sm">
+                    Input Manual Satu per Satu
+                </button>
+                <button type="button" id="qinput-tab-file" onclick="switchQuestionInputMode('file')" class="py-2 rounded-lg text-slate-500">
+                    Import Otomatis Word (.docx) / PDF
+                </button>
+            </div>
+
+            <!-- Form Manual -->
+            <form id="q-manual-form" onsubmit="saveManualQuestion(event)" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-semibold mb-1">Mata Kuliah</label>
+                    <select id="q-course-select" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"></select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1">Pertanyaan</label>
+                    <textarea id="q-text" rows="2" required placeholder="Tulis pertanyaan soal..." class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"></textarea>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <input type="text" id="q-opt-a" required placeholder="Opsi A" class="px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+                    <input type="text" id="q-opt-b" required placeholder="Opsi B" class="px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+                    <input type="text" id="q-opt-c" required placeholder="Opsi C" class="px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+                    <input type="text" id="q-opt-d" required placeholder="Opsi D" class="px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Kunci Jawaban</label>
+                        <select id="q-correct-index" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+                            <option value="0">Opsi A</option>
+                            <option value="1">Opsi B</option>
+                            <option value="2">Opsi C</option>
+                            <option value="3">Opsi D</option>
+                        </select>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold mb-1">Pembahasan Singkat</label>
+                        <input type="text" id="q-explanation" placeholder="Penjelasan jawaban benar..." class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('question-modal')" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold">Simpan Soal</button>
+                </div>
+            </form>
+
+            <!-- Form Import File Word/PDF -->
+            <div id="q-file-form" class="hidden space-y-3.5">
+                <div>
+                    <label class="block text-xs font-semibold mb-1">Target Mata Kuliah</label>
+                    <select id="q-file-course-select" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"></select>
+                </div>
+                <div class="p-4 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 text-center space-y-2">
+                    <p class="text-xs font-semibold">Unggah File Soal (.docx, .pdf, atau .txt)</p>
+                    <p class="text-[11px] text-slate-500">Format didukung: 1. Pertanyaan? A. ... B. ... C. ... D. ... Jawaban: A Pembahasan: ...</p>
+                    <input type="file" id="q-import-file-input" accept=".docx,.pdf,.txt" onchange="handleQuestionFileUpload(event)" class="text-xs mx-auto block">
+                </div>
+                <div id="q-import-preview" class="hidden space-y-2 max-h-56 overflow-y-auto p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs"></div>
+                <div class="flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('question-modal')" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">Batal</button>
+                    <button type="button" id="q-import-save-btn" onclick="saveImportedQuestions()" disabled class="px-4 py-2 rounded-xl bg-brand-600 disabled:opacity-40 text-white text-xs font-semibold">Simpan Semua Soal Terdeteksi</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: PENGATURAN LATIHAN KUIS ==================== -->
+    <div id="quiz-setup-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+        <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-display font-bold">Pengaturan Latihan Soal</h3>
+                <button type="button" onclick="closeModal('quiz-setup-modal')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold mb-1">Pilih Mata Kuliah</label>
+                <select id="quiz-setup-course" class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"></select>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold mb-1.5">Mode Latihan</label>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <label class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer flex flex-col gap-1 has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50/50 dark:has-[:checked]:bg-brand-950/30">
+                        <input type="radio" name="quiz-mode" value="relaxed" checked class="hidden">
+                        <span class="text-xs font-bold text-slate-900 dark:text-white">Mode Santai</span>
+                        <span class="text-[11px] text-slate-500">Kunci &amp; pembahasan langsung tampil.</span>
+                    </label>
+                    <label class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer flex flex-col gap-1 has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50/50 dark:has-[:checked]:bg-brand-950/30">
+                        <input type="radio" name="quiz-mode" value="exam" class="hidden">
+                        <span class="text-xs font-bold text-slate-900 dark:text-white">Mode Ujian</span>
+                        <span class="text-[11px] text-slate-500">Simulasi ujian, skor di akhir.</span>
+                    </label>
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold mb-1.5">Jumlah Soal</label>
+                <div class="grid grid-cols-3 gap-2">
+                    <label class="py-2 text-center rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer text-xs font-bold has-[:checked]:bg-brand-600 has-[:checked]:text-white">
+                        <input type="radio" name="quiz-limit" value="30" class="hidden"> 30 Soal
+                    </label>
+                    <label class="py-2 text-center rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer text-xs font-bold has-[:checked]:bg-brand-600 has-[:checked]:text-white">
+                        <input type="radio" name="quiz-limit" value="50" class="hidden"> 50 Soal
+                    </label>
+                    <label class="py-2 text-center rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer text-xs font-bold has-[:checked]:bg-brand-600 has-[:checked]:text-white">
+                        <input type="radio" name="quiz-limit" value="max" checked class="hidden"> Max (Semua)
+                    </label>
+                </div>
+            </div>
+            <button type="button" onclick="startQuizFromSetup()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition">
+                Mulai Kerjakan Sekarang
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: ARENA KUIS AKTIF ==================== -->
+    <div id="quiz-arena-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/75 backdrop-blur-xs">
+        <div class="w-full max-w-2xl max-h-[92vh] overflow-y-auto bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-5">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+                <div>
+                    <span id="quiz-mode-badge" class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-brand-100 text-brand-700">MODE SANTAI</span>
+                    <h3 id="quiz-progress-title" class="text-sm font-display font-bold mt-1">Soal 1 dari 5</h3>
+                </div>
+                <button type="button" onclick="closeModal('quiz-arena-modal')" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Tutup</button>
+            </div>
+            <div id="quiz-body-container" class="space-y-4"></div>
+        </div>
+    </div>
+
+    <!-- Floating Toast Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+    <script>
+        // ==================== KONSTANTA & KREDENSIAL ====================
+        const STORAGE_KEY_STATE = 'kampusquest_state_v1';
+        const STORAGE_KEY_USER = 'kampusquest_user_v1';
+
+        const ADMIN_CREDENTIALS = {
+            nim: '056257982',
+            password: 'Adhe0105',
+            name: 'Administrator KampusQuest',
+            major: 'Sistem Informasi'
+        };
+
+        const GRADE_WEIGHTS = {
+            'A': 4.00, 'A-': 3.75, 'B+': 3.50, 'B': 3.00,
+            'B-': 2.75, 'C+': 2.50, 'C': 2.00, 'D': 1.00, 'E': 0.00
+        };
+
+        const DISCUSSION_SESSIONS = [1, 2, 4, 6, 8];
+        const ASSIGNMENT_SESSIONS = [3, 5, 7];
+
+        // ==================== GLOBAL STATE ====================
+        let appState = null;
+        let currentUser = null;
+        let selectedPermSemester = 1;
+        let secretAdminClickCount = 0;
+        let parsedImportedQuestions = [];
+        let quizSession = null;
+        let timerSecondsLeft = 25 * 60;
+        let timerInterval = null;
+        let isTimerRunning = false;
+        let currentActiveSection = 'dashboard';
+
+        // ==================== HELPER FUNCTIONS ====================
+        function getTodayDateString() {
+            return new Date().toISOString().split('T')[0];
+        }
+
+        function createEmptyTracker() {
+            return {
+                modules: Array(9).fill(false),
+                attendance: Array(8).fill(false),
+                discussions: { 1: false, 2: false, 4: false, 6: false, 8: false },
+                assignments: { 3: false, 5: false, 7: false },
+                uasDone: false
+            };
+        }
+
+        function getDefaultSeedData() {
+            return {
+                xp: 120,
+                streak: 1,
+                lastCheckInDate: '',
+                unlockedAchievements: ['first_step'],
+                claimedSemesterQuests: {}, // key: "sem1_att", "sem1_disc", "sem1_task"
+                notifications: [
+                    {
+                        id: 'notif-init-1',
+                        title: 'Selamat Datang di KampusQuest!',
+                        message: 'Mulai petualangan akademikmu dan kumpulkan XP dari setiap misi semester.',
+                        time: 'Baru saja',
+                        read: false
+                    }
+                ],
+                courses: [
+                    {
+                        id: 'c-101',
+                        code: 'MSIM4101',
+                        name: 'Pengantar Sistem Informasi',
+                        semester: 1,
+                        sks: 3,
+                        grade: 'A',
+                        tracker: {
+                            modules: [true, true, true, true, true, true, true, true, true],
+                            attendance: [true, true, true, true, true, true, true, true],
+                            discussions: { 1: true, 2: true, 4: true, 6: true, 8: true },
+                            assignments: { 3: true, 5: true, 7: true },
+                            uasDone: true
+                        }
+                    },
+                    {
+                        id: 'c-201',
+                        code: 'MSIM4202',
+                        name: 'Algoritma & Pemrograman',
+                        semester: 2,
+                        sks: 4,
+                        grade: 'A-',
+                        tracker: {
+                            modules: [true, true, true, true, true, false, false, false, false],
+                            attendance: [true, true, true, true, false, false, false, false],
+                            discussions: { 1: true, 2: true, 4: false, 6: false, 8: false },
+                            assignments: { 3: true, 5: false, 7: false },
+                            uasDone: false
+                        }
+                    },
+                    {
+                        id: 'c-301',
+                        code: 'MSIM4301',
+                        name: 'Basis Data Lanjut',
+                        semester: 3,
+                        sks: 3,
+                        grade: '',
+                        tracker: createEmptyTracker()
+                    }
+                ],
+                questions: [
+                    {
+                        id: 'q-1',
+                        courseId: 'c-101',
+                        question: 'Komponen utama sistem informasi yang berfungsi mengolah data mentah menjadi informasi berguna adalah...',
+                        options: ['Perangkat Keras & Lunak', 'Kabel Jaringan', 'Kertas Arsip', 'Meja Kerja'],
+                        correctIndex: 0,
+                        explanation: 'Perangkat keras dan perangkat lunak memproses input data menjadi output informasi.'
+                    },
+                    {
+                        id: 'q-2',
+                        courseId: 'c-201',
+                        question: 'Struktur kontrol yang digunakan untuk mengulang blok kode selama kondisi bernilai benar disebut...',
+                        options: ['Percabangan (If-Else)', 'Perulangan (Looping)', 'Deklarasi Variabel', 'Komentar Kode'],
+                        correctIndex: 1,
+                        explanation: 'Perulangan (for, while) mengeksekusi instruksi berulang kali selama syarat terpenuhi.'
+                    },
+                    {
+                        id: 'q-3',
+                        courseId: 'c-301',
+                        question: 'Perintah SQL untuk mengambil data dari tabel adalah...',
+                        options: ['INSERT INTO', 'UPDATE', 'SELECT', 'DELETE'],
+                        correctIndex: 2,
+                        explanation: 'SELECT digunakan untuk membaca atau mengambil baris data dari tabel basis data.'
+                    }
+                ]
+            };
+        }
+
+        function ensureStateDefaults(state) {
+            const def = getDefaultSeedData();
+            if (!state || typeof state !== 'object') return def;
+            state.xp = typeof state.xp === 'number' ? state.xp : 0;
+            state.streak = typeof state.streak === 'number' ? state.streak : 0;
+            state.lastCheckInDate = state.lastCheckInDate || '';
+            state.unlockedAchievements = Array.isArray(state.unlockedAchievements) ? state.unlockedAchievements : [];
+            state.claimedSemesterQuests = state.claimedSemesterQuests && typeof state.claimedSemesterQuests === 'object' ? state.claimedSemesterQuests : {};
+            state.notifications = Array.isArray(state.notifications) ? state.notifications : [];
+            state.courses = Array.isArray(state.courses) ? state.courses : [];
+            state.questions = Array.isArray(state.questions) ? state.questions : [];
+            state.courses.forEach(c => {
+                if (!c.tracker) c.tracker = createEmptyTracker();
+                if (!Array.isArray(c.tracker.modules) || c.tracker.modules.length !== 9) c.tracker.modules = Array(9).fill(false);
+                if (!Array.isArray(c.tracker.attendance) || c.tracker.attendance.length !== 8) c.tracker.attendance = Array(8).fill(false);
+                if (!c.tracker.discussions) c.tracker.discussions = { 1: false, 2: false, 4: false, 6: false, 8: false };
+                if (!c.tracker.assignments) c.tracker.assignments = { 3: false, 5: false, 7: false };
+            });
+            return state;
+        }
+
+        function loadAppState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_STATE);
+                appState = raw ? ensureStateDefaults(JSON.parse(raw)) : getDefaultSeedData();
+            } catch (e) {
+                appState = getDefaultSeedData();
+            }
+        }
+
+        function saveAppState() {
+            try {
+                localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify(appState));
+            } catch (e) {
+                console.error('Gagal menyimpan state:', e);
+            }
+        }
+
+        // ==================== EVALUASI MISI SEMESTER & ACHIEVEMENT ====================
+        function evaluateSemesterStatus(sem) {
+            const semCourses = appState.courses.filter(c => Number(c.semester) === Number(sem));
+            if (semCourses.length === 0) {
+                return { hasCourses: false, attDone: false, discDone: false, taskDone: false, allDone: false, count: 0 };
+            }
+            const attDone = semCourses.every(c => c.tracker.attendance.every(Boolean));
+            const discDone = semCourses.every(c => DISCUSSION_SESSIONS.every(s => Boolean(c.tracker.discussions[s])));
+            const taskDone = semCourses.every(c => ASSIGNMENT_SESSIONS.every(s => Boolean(c.tracker.assignments[s])));
+            return {
+                hasCourses: true,
+                attDone,
+                discDone,
+                taskDone,
+                allDone: attDone && discDone && taskDone,
+                count: semCourses.length
+            };
+        }
+
+        function countCompletedSemestersTuton() {
+            let total = 0;
+            for (let s = 1; s <= 8; s++) {
+                if (evaluateSemesterStatus(s).allDone) total++;
+            }
+            return total;
+        }
+
+        function computeGPAStats() {
+            let totalSks = 0;
+            let gradedSks = 0;
+            let totalPoints = 0;
+            appState.courses.forEach(c => {
+                const sks = Number(c.sks) || 0;
+                totalSks += sks;
+                if (c.grade && GRADE_WEIGHTS[c.grade] !== undefined) {
+                    gradedSks += sks;
+                    totalPoints += sks * GRADE_WEIGHTS[c.grade];
+                }
+            });
+            const ipk = gradedSks > 0 ? (totalPoints / gradedSks) : 0;
+            let predikat = 'Belum ada nilai';
+            if (gradedSks > 0) {
+                if (ipk >= 3.51) predikat = 'Dengan Pujian (Cumlaude)';
+                else if (ipk >= 3.01) predikat = 'Sangat Memuaskan';
+                else if (ipk >= 2.76) predikat = 'Memuaskan';
+                else predikat = 'Cukup';
+            }
+            return { ipk, totalSks, gradedSks, predikat };
+        }
+
+        function getAchievementCatalog() {
+            const base = [
+                {
+                    id: 'first_step',
+                    title: 'Langkah Pertama',
+                    desc: 'Memulai perjalanan akademik di KampusQuest.',
+                    tier: 'Bronze',
+                    xp: 25,
+                    icon: 'footprints',
+                    target: 1,
+                    getProgress: () => 1
+                },
+                {
+                    id: 'course_explorer',
+                    title: 'Penjelajah Mata Kuliah',
+                    desc: 'Mendaftarkan minimal 3 mata kuliah aktif.',
+                    tier: 'Bronze',
+                    xp: 40,
+                    icon: 'book-open',
+                    target: 3,
+                    getProgress: () => appState.courses.length
+                },
+                {
+                    id: 'bmp_reader',
+                    title: 'Kutu Buku BMP',
+                    desc: 'Membaca minimal 9 modul Buku Materi Pokok.',
+                    tier: 'Silver',
+                    xp: 60,
+                    icon: 'book-marked',
+                    target: 9,
+                    getProgress: () => appState.courses.reduce((acc, c) => acc + c.tracker.modules.filter(Boolean).length, 0)
+                },
+                {
+                    id: 'att_master',
+                    title: 'Disiplin Presensi',
+                    desc: 'Mengisi minimal 16 kali absensi sesi Tuton.',
+                    tier: 'Silver',
+                    xp: 60,
+                    icon: 'calendar-check',
+                    target: 16,
+                    getProgress: () => appState.courses.reduce((acc, c) => acc + c.tracker.attendance.filter(Boolean).length, 0)
+                },
+                {
+                    id: 'forum_orator',
+                    title: 'Orator Forum Diskusi',
+                    desc: 'Menyelesaikan minimal 10 sesi diskusi Tuton.',
+                    tier: 'Silver',
+                    xp: 75,
+                    icon: 'message-square',
+                    target: 10,
+                    getProgress: () => appState.courses.reduce((acc, c) => acc + DISCUSSION_SESSIONS.filter(s => c.tracker.discussions[s]).length, 0)
+                },
+                {
+                    id: 'task_warrior',
+                    title: 'Penakluk Tugas Tutorial',
+                    desc: 'Menyelesaikan minimal 6 tugas tutorial (Sesi 3, 5, 7).',
+                    tier: 'Silver',
+                    xp: 80,
+                    icon: 'file-check',
+                    target: 6,
+                    getProgress: () => appState.courses.reduce((acc, c) => acc + ASSIGNMENT_SESSIONS.filter(s => c.tracker.assignments[s]).length, 0)
+                },
+                {
+                    id: 'quiz_hunter',
+                    title: 'Pemburu Bank Soal',
+                    desc: 'Memiliki minimal 5 soal latihan di Bank Soal.',
+                    tier: 'Bronze',
+                    xp: 45,
+                    icon: 'help-circle',
+                    target: 5,
+                    getProgress: () => appState.questions.length
+                },
+                {
+                    id: 'streak_flame',
+                    title: 'Api Konsistensi',
+                    desc: 'Mencapai streak belajar harian minimal 3 hari.',
+                    tier: 'Gold',
+                    xp: 90,
+                    icon: 'flame',
+                    target: 3,
+                    getProgress: () => appState.streak
+                },
+                {
+                    id: 'sks_collector',
+                    title: 'Kolektor 24 SKS',
+                    desc: 'Menempuh total minimal 24 SKS perkuliahan.',
+                    tier: 'Gold',
+                    xp: 100,
+                    icon: 'layers',
+                    target: 24,
+                    getProgress: () => computeGPAStats().totalSks
+                },
+                {
+                    id: 'level_3_hero',
+                    title: 'Ksatria Level 3',
+                    desc: 'Mencapai Level 3 dalam KampusQuest.',
+                    tier: 'Gold',
+                    xp: 100,
+                    icon: 'shield',
+                    target: 3,
+                    getProgress: () => Math.floor(appState.xp / 100) + 1
+                },
+                {
+                    id: 'cumlaude_star',
+                    title: 'Cendekia Cumlaude',
+                    desc: 'Meraih IPK kumulatif minimal 3.51.',
+                    tier: 'Gold',
+                    xp: 150,
+                    icon: 'star',
+                    target: 1,
+                    getProgress: () => computeGPAStats().ipk >= 3.51 ? 1 : 0
+                },
+                {
+                    id: 'xp_thousand',
+                    title: 'Legenda 1.000 XP',
+                    desc: 'Mengumpulkan total 1.000 XP akademik.',
+                    tier: 'Platinum',
+                    xp: 150,
+                    icon: 'zap',
+                    target: 1000,
+                    getProgress: () => appState.xp
+                },
+                {
+                    id: 'uas_conqueror',
+                    title: 'Penakluk UAS',
+                    desc: 'Menyelesaikan UAS minimal 3 mata kuliah.',
+                    tier: 'Gold',
+                    xp: 110,
+                    icon: 'award',
+                    target: 3,
+                    getProgress: () => appState.courses.filter(c => c.tracker.uasDone).length
+                },
+                {
+                    id: 'full_book_master',
+                    title: 'Tamat 1 Buku Penuh',
+                    desc: 'Menyelesaikan seluruh 9 Modul BMP pada 1 mata kuliah.',
+                    tier: 'Silver',
+                    xp: 70,
+                    icon: 'book',
+                    target: 1,
+                    getProgress: () => appState.courses.filter(c => c.tracker.modules.every(Boolean)).length
+                },
+                {
+                    id: 'level_5_sage',
+                    title: 'Begawan Level 5',
+                    desc: 'Mencapai Level 5 dalam perjalanan KampusQuest.',
+                    tier: 'Platinum',
+                    xp: 180,
+                    icon: 'sparkles',
+                    target: 5,
+                    getProgress: () => Math.floor(appState.xp / 100) + 1
+                },
+                {
+                    id: 'halfway_graduate',
+                    title: 'Separuh Perjalanan',
+                    desc: 'Menuntaskan penuh Tuton (Absensi, Diskusi, Tugas) minimal 4 semester.',
+                    tier: 'Platinum',
+                    xp: 250,
+                    icon: 'compass',
+                    target: 4,
+                    getProgress: () => countCompletedSemestersTuton()
+                }
+            ];
+
+            // Tambahkan 8 Achievement khusus Semester 1 - 8
+            for (let s = 1; s <= 8; s++) {
+                base.push({
+                    id: `sem_${s}_master`,
+                    title: `Penakluk Semester ${s}`,
+                    desc: `Tuntaskan seluruh Absensi (1–8), Diskusi (1,2,4,6,8), dan Tugas (3,5,7) di Semester ${s}.`,
+                    tier: s <= 4 ? 'Gold' : 'Platinum',
+                    xp: 150 + (s * 10),
+                    icon: 'medal',
+                    target: 1,
+                    getProgress: () => evaluateSemesterStatus(s).allDone ? 1 : 0
+                });
+            }
+
+            // Final Mythic Achievement
+            base.push({
+                id: 'final_grandmaster_kampusquest',
+                title: 'Sang Wisudawan KampusQuest',
+                desc: 'FINAL ACHIEVEMENT: Menuntaskan 100% seluruh Absensi, Diskusi, dan Tugas dari Semester 1 hingga Semester 8!',
+                tier: 'Mythic',
+                xp: 1000,
+                icon: 'crown',
+                isFinal: true,
+                target: 8,
+                getProgress: () => countCompletedSemestersTuton()
+            });
+
+            return base;
+        }
+
+        function checkPermanentQuestsAndAchievements() {
+            let xpAdded = 0;
+
+            // 1. Cek klaim otomatis Misi Permanen Semester 1-8
+            for (let s = 1; s <= 8; s++) {
+                const status = evaluateSemesterStatus(s);
+                if (!status.hasCourses) continue;
+
+                const checks = [
+                    { key: `sem${s}_att`, done: status.attDone, xp: 100, label: `Absensi Sesi 1–8 Semester ${s}` },
+                    { key: `sem${s}_disc`, done: status.discDone, xp: 120, label: `Diskusi (1,2,4,6,8) Semester ${s}` },
+                    { key: `sem${s}_task`, done: status.taskDone, xp: 150, label: `Tugas (3,5,7) Semester ${s}` }
+                ];
+
+                checks.forEach(item => {
+                    if (item.done && !appState.claimedSemesterQuests[item.key]) {
+                        appState.claimedSemesterQuests[item.key] = true;
+                        xpAdded += item.xp;
+                        pushNotification('Misi Permanen Selesai!', `${item.label} tuntas (+${item.xp} XP)`);
+                    }
+                });
+            }
+
+            // 2. Cek Achievement Catalog
+            const catalog = getAchievementCatalog();
+            catalog.forEach(ach => {
+                if (!appState.unlockedAchievements.includes(ach.id) && ach.getProgress() >= ach.target) {
+                    appState.unlockedAchievements.push(ach.id);
+                    xpAdded += ach.xp;
+                    pushNotification(`Achievement Terbuka: ${ach.title}`, `${ach.desc} (+${ach.xp} XP)`);
+                    showToast(`🏆 Achievement Terbuka: ${ach.title} (+${ach.xp} XP)`);
+                }
+            });
+
+            if (xpAdded > 0) {
+                const oldLevel = Math.floor(appState.xp / 100) + 1;
+                appState.xp += xpAdded;
+                const newLevel = Math.floor(appState.xp / 100) + 1;
+                if (newLevel > oldLevel) {
+                    pushNotification(`Naik ke Level ${newLevel}!`, `Selamat! Kamu sekarang berada di Level ${newLevel}.`);
+                    showToast(`🎉 Naik ke Level ${newLevel}!`);
+                }
+            }
+        }
+
+        function addXP(amount, reasonText) {
+            const oldLevel = Math.floor(appState.xp / 100) + 1;
+            appState.xp += amount;
+            if (reasonText) {
+                pushNotification(`+${amount} XP Diperoleh`, reasonText);
+                showToast(`+${amount} XP • ${reasonText}`);
+            }
+            const newLevel = Math.floor(appState.xp / 100) + 1;
+            if (newLevel > oldLevel) {
+                pushNotification(`Naik ke Level ${newLevel}!`, `Selamat mencapai Level ${newLevel}!`);
+                showToast(`🎉 Naik ke Level ${newLevel}!`);
+            }
+            checkPermanentQuestsAndAchievements();
+            saveAppState();
+            updateGlobalHeaderAndSidebar();
+        }
+
+        // ==================== NOTIFICATIONS & TOAST ====================
+        function pushNotification(title, message) {
+            appState.notifications.unshift({
+                id: 'n-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                title,
+                message,
+                time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+                read: false
+            });
+            if (appState.notifications.length > 30) appState.notifications.pop();
+        }
+
+        function renderNotifications() {
+            const listEl = document.getElementById('notification-list');
+            const badgeEl = document.getElementById('notif-unread-badge');
+            if (!listEl || !badgeEl) return;
+
+            const unreadCount = appState.notifications.filter(n => !n.read).length;
+            if (unreadCount > 0) {
+                badgeEl.textContent = unreadCount > 9 ? '9+' : unreadCount;
+                badgeEl.classList.remove('hidden');
+            } else {
+                badgeEl.classList.add('hidden');
+            }
+
+            if (appState.notifications.length === 0) {
+                listEl.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">Belum ada notifikasi aktivitas.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = appState.notifications.map(n => `
+                <div class="p-3.5 ${n.read ? 'bg-white dark:bg-slate-900' : 'bg-brand-50/50 dark:bg-brand-950/20'} hover:bg-slate-50 dark:hover:bg-slate-800/60 transition">
+                    <div class="flex items-start justify-between gap-2">
+                        <p class="text-xs font-bold text-slate-900 dark:text-white">${n.title}</p>
+                        <span class="text-[10px] text-slate-400 shrink-0">${n.time}</span>
+                    </div>
+                    <p class="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">${n.message}</p>
+                </div>
+            `).join('');
+        }
+
+        function toggleNotificationPanel() {
+            const dropdown = document.getElementById('notification-dropdown');
+            dropdown.classList.toggle('hidden');
+            if (!dropdown.classList.contains('hidden')) {
+                renderNotifications();
+            }
+        }
+
+        function markAllNotificationsRead() {
+            appState.notifications.forEach(n => n.read = true);
+            saveAppState();
+            renderNotifications();
+        }
+
+        function clearAllNotifications() {
+            appState.notifications = [];
+            saveAppState();
+            renderNotifications();
+        }
+
+        function showToast(text) {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            toast.className = 'xp-toast-anim px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-800 text-white text-xs font-semibold shadow-xl border border-slate-700';
+            toast.textContent = text;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 2700);
+        }
+
+        // ==================== AUTHENTICATION ====================
+        function switchAuthTab(tab) {
+            const loginForm = document.getElementById('login-form');
+            const regForm = document.getElementById('register-form');
+            const btnLogin = document.getElementById('tab-login-btn');
+            const btnReg = document.getElementById('tab-register-btn');
+
+            if (tab === 'login') {
+                loginForm.classList.remove('hidden');
+                regForm.classList.add('hidden');
+                btnLogin.className = 'py-2 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition';
+                btnReg.className = 'py-2 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white transition';
+            } else {
+                loginForm.classList.add('hidden');
+                regForm.classList.remove('hidden');
+                btnReg.className = 'py-2 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition';
+                btnLogin.className = 'py-2 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white transition';
+            }
+        }
+
+        function handleSecretAdminTrigger() {
+            secretAdminClickCount++;
+            if (secretAdminClickCount >= 3) {
+                secretAdminClickCount = 0;
+                switchAuthTab('login');
+                document.getElementById('login-identifier').value = ADMIN_CREDENTIALS.nim;
+                document.getElementById('login-password').value = ADMIN_CREDENTIALS.password;
+                showToast('Kredensial Administrator terisi otomatis.');
+            }
+        }
+
+        function handleLoginSubmit(e) {
+            e.preventDefault();
+            const identifier = document.getElementById('login-identifier').value.trim();
+            const password = document.getElementById('login-password').value.trim();
+
+            if (identifier === ADMIN_CREDENTIALS.nim && password === ADMIN_CREDENTIALS.password) {
+                currentUser = {
+                    name: ADMIN_CREDENTIALS.name,
+                    nim: ADMIN_CREDENTIALS.nim,
+                    semester: 3,
+                    major: ADMIN_CREDENTIALS.major,
+                    role: 'admin'
+                };
+            } else {
+                currentUser = {
+                    name: identifier.includes('@') ? identifier.split('@')[0] : `Mahasiswa (${identifier})`,
+                    nim: identifier,
+                    semester: 3,
+                    major: 'Sistem Informasi',
+                    role: 'student'
+                };
+            }
+            localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(currentUser));
+            enterWorkspace();
+        }
+
+        function handleRegisterSubmit(e) {
+            e.preventDefault();
+            currentUser = {
+                name: document.getElementById('reg-name').value.trim(),
+                nim: document.getElementById('reg-nim').value.trim(),
+                semester: Number(document.getElementById('reg-semester').value) || 1,
+                major: document.getElementById('reg-major').value.trim(),
+                role: 'student'
+            };
+            localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(currentUser));
+            enterWorkspace();
+        }
+
+        function loginAsDemoMahasiswa() {
+            currentUser = {
+                name: 'Raka Pratama',
+                nim: '048291045',
+                semester: 3,
+                major: 'Sistem Informasi',
+                role: 'student'
+            };
+            localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(currentUser));
+            enterWorkspace();
+        }
+
+        function logoutUser() {
+            localStorage.removeItem(STORAGE_KEY_USER);
+            currentUser = null;
+            document.getElementById('app-shell').classList.add('hidden');
+            document.getElementById('auth-screen').classList.remove('hidden');
+        }
+
+        function enterWorkspace() {
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('app-shell').classList.remove('hidden');
+
+            // Tampilkan tombol tambah soal hanya jika role === 'admin'
+            const adminBtn = document.getElementById('admin-add-question-btn');
+            if (adminBtn) {
+                if (currentUser.role === 'admin') adminBtn.classList.remove('hidden');
+                else adminBtn.classList.add('hidden');
+            }
+
+            checkPermanentQuestsAndAchievements();
+            saveAppState();
+            updateGlobalHeaderAndSidebar();
+            navigateTo(currentActiveSection || 'dashboard');
+        }
+
+        // ==================== NAVIGATION & HEADER ====================
+        function updateGlobalHeaderAndSidebar() {
+            if (!currentUser || !appState) return;
+            const level = Math.floor(appState.xp / 100) + 1;
+            const xpInLevel = appState.xp % 100;
+
+            document.getElementById('header-xp-badge').textContent = `Lv.${level} • ${appState.xp} XP`;
+            document.getElementById('sidebar-user-name').textContent = currentUser.name;
+            document.getElementById('sidebar-user-nim').textContent = `${currentUser.nim} • Smt ${currentUser.semester}`;
+            document.getElementById('sidebar-role-pill').textContent = currentUser.role === 'admin' ? 'Administrator' : 'Mahasiswa';
+            document.getElementById('sidebar-level-text').textContent = `Level ${level}`;
+            document.getElementById('sidebar-xp-bar').style.width = `${xpInLevel}%`;
+
+            const initials = currentUser.name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase() || 'KQ';
+            document.getElementById('sidebar-avatar').textContent = initials;
+
+            renderNotifications();
+        }
+
+        function navigateTo(sectionName) {
+            currentActiveSection = sectionName;
+            document.querySelectorAll('.app-section').forEach(sec => sec.classList.add('hidden'));
+            const target = document.getElementById(`section-${sectionName}`);
+            if (target) target.classList.remove('hidden');
+
+            // Highlight sidebar nav
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const active = btn.getAttribute('data-nav') === sectionName;
+                btn.className = active
+                    ? 'nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold bg-brand-50 dark:bg-brand-950/50 text-brand-600 dark:text-brand-400 transition'
+                    : 'nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition';
+            });
+
+            // Highlight top nav icon
+            document.querySelectorAll('.top-nav-btn').forEach(btn => {
+                const active = btn.getAttribute('data-top-nav') === sectionName;
+                btn.className = active
+                    ? 'top-nav-btn p-2 rounded-lg bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400 transition shrink-0'
+                    : 'top-nav-btn p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition shrink-0';
+            });
+
+            // Close mobile sidebar if open
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            if (window.innerWidth < 1024 && sidebar && !sidebar.classList.contains('-translate-x-full')) {
+                sidebar.classList.add('-translate-x-full');
+                backdrop.classList.add('hidden');
+            }
+
+            // Render active section
+            if (sectionName === 'dashboard') renderDashboard();
+            else if (sectionName === 'courses') renderCoursesSection();
+            else if (sectionName === 'gpa') renderGPASection();
+            else if (sectionName === 'qbank') renderQuestionBank();
+            else if (sectionName === 'tracker') renderStudyTracker();
+            else if (sectionName === 'achievements') renderAchievementsSection();
+            else if (sectionName === 'profile') renderProfileSection();
+            else if (sectionName === 'settings') loadSettingsForm();
+
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function toggleMobileSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            sidebar.classList.toggle('-translate-x-full');
+            backdrop.classList.toggle('hidden');
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const isDark = html.classList.toggle('dark');
+            document.getElementById('theme-icon-moon').classList.toggle('hidden', isDark);
+            document.getElementById('theme-icon-sun').classList.toggle('hidden', !isDark);
+        }
+
+        // ==================== 1. DASHBOARD & MISI PERMANEN SEMESTER 1-8 ====================
+        function claimDailyCheckIn() {
+            const today = getTodayDateString();
+            if (appState.lastCheckInDate === today) {
+                showToast('Kamu sudah klaim absen harian hari ini!');
+                return;
+            }
+            appState.lastCheckInDate = today;
+            appState.streak += 1;
+            addXP(25, `Absen Harian Berhasil (Streak ${appState.streak} Hari)`);
+            renderDashboard();
+        }
+
+        function selectPermanentQuestSemester(sem) {
+            selectedPermSemester = sem;
+            renderPermanentQuestsPanel();
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function renderPermanentQuestsPanel() {
+            const tabsEl = document.getElementById('perm-semester-tabs');
+            const listEl = document.getElementById('perm-semester-quests-list');
+            const summaryEl = document.getElementById('perm-quest-summary');
+            if (!tabsEl || !listEl || !summaryEl) return;
+
+            let totalCompletedQuests = 0;
+            let tabsHTML = '';
+
+            for (let s = 1; s <= 8; s++) {
+                const st = evaluateSemesterStatus(s);
+                const doneCount = (st.attDone ? 1 : 0) + (st.discDone ? 1 : 0) + (st.taskDone ? 1 : 0);
+                totalCompletedQuests += doneCount;
+                const isSelected = selectedPermSemester === s;
+
+                tabsHTML += `
+                    <button type="button" onclick="selectPermanentQuestSemester(${s})"
+                        class="px-3 py-2 rounded-xl text-xs font-bold shrink-0 border transition flex items-center gap-1.5 ${
+                            isSelected
+                                ? 'bg-brand-600 text-white border-brand-600 shadow-sm'
+                                : st.allDone
+                                    ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+                                    : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100'
+                        }">
+                        <span>Smt ${s}</span>
+                        <span class="px-1.5 py-0.5 rounded-md text-[10px] ${isSelected ? 'bg-white/20 text-white' : 'bg-slate-200/70 dark:bg-slate-700'}">${doneCount}/3</span>
+                    </button>
+                `;
+            }
+            tabsEl.innerHTML = tabsHTML;
+            summaryEl.textContent = `${totalCompletedQuests} / 24 Misi Tuntas`;
+
+            const cur = evaluateSemesterStatus(selectedPermSemester);
+            if (!cur.hasCourses) {
+                listEl.innerHTML = `
+                    <div class="md:col-span-3 p-5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-dashed border-slate-300 dark:border-slate-700 text-center space-y-2">
+                        <p class="text-xs font-semibold text-slate-600 dark:text-slate-300">Belum ada mata kuliah terdaftar di Semester ${selectedPermSemester}.</p>
+                        <button type="button" onclick="openCourseModal(${selectedPermSemester})" class="px-3.5 py-1.5 rounded-lg bg-brand-600 text-white text-xs font-semibold">+ Tambah Mata Kuliah Semester ${selectedPermSemester}</button>
+                    </div>
+                `;
+                return;
+            }
+
+            const quests = [
+                {
+                    title: `Absensi Tuton Sesi 1–8`,
+                    desc: `Isi seluruh absensi Sesi 1 s.d. 8 pada ${cur.count} mata kuliah Semester ${selectedPermSemester}.`,
+                    xp: 100,
+                    done: cur.attDone
+                },
+                {
+                    title: `Diskusi Sesi 1, 2, 4, 6, 8`,
+                    desc: `Kerjakan seluruh diskusi sesi wajib pada ${cur.count} mata kuliah Semester ${selectedPermSemester}.`,
+                    xp: 120,
+                    done: cur.discDone
+                },
+                {
+                    title: `Tugas Tutorial Sesi 3, 5, 7`,
+                    desc: `Selesaikan seluruh tugas tutorial (Sesi 3, 5, 7) pada Semester ${selectedPermSemester}.`,
+                    xp: 150,
+                    done: cur.taskDone
+                }
+            ];
+
+            listEl.innerHTML = quests.map(q => `
+                <div class="p-4 rounded-xl border ${q.done ? 'bg-emerald-50/60 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-800/70' : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200/80 dark:border-slate-700'} flex flex-col justify-between gap-3">
+                    <div>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${q.done ? 'bg-emerald-600 text-white' : 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300'}">
+                                ${q.done ? 'SELESAI' : `+${q.xp} XP`}
+                            </span>
+                            <i data-lucide="${q.done ? 'check-circle-2' : 'circle-dashed'}" class="w-4 h-4 ${q.done ? 'text-emerald-600' : 'text-slate-400'}"></i>
+                        </div>
+                        <h4 class="text-sm font-bold text-slate-900 dark:text-white mt-2">${q.title}</h4>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">${q.desc}</p>
+                    </div>
+                    <button type="button" onclick="navigateTo('tracker')" class="text-[11px] font-bold text-brand-600 dark:text-brand-400 hover:underline self-start">
+                        ${q.done ? 'Lihat Rincian Tracker →' : 'Kerjakan di Study Tracker →'}
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function renderDashboard() {
+            const stats = computeGPAStats();
+            const level = Math.floor(appState.xp / 100) + 1;
+            const totalAch = getAchievementCatalog().length;
+
+            document.getElementById('dash-greeting').textContent = `Halo, ${currentUser.name}!`;
+            document.getElementById('kpi-gpa').textContent = stats.ipk.toFixed(2);
+            document.getElementById('kpi-gpa-predikat').textContent = stats.predikat;
+            document.getElementById('kpi-sks').textContent = stats.totalSks;
+            document.getElementById('kpi-courses-count').textContent = `${appState.courses.length} Mata Kuliah`;
+            document.getElementById('kpi-level').textContent = `Lv.${level}`;
+            document.getElementById('kpi-xp-detail').textContent = `${appState.xp} XP • Streak ${appState.streak} Hari`;
+            document.getElementById('kpi-achievements').textContent = `${appState.unlockedAchievements.length} / ${totalAch}`;
+
+            const today = getTodayDateString();
+            const checkBtn = document.getElementById('daily-checkin-btn');
+            const checkLabel = document.getElementById('daily-checkin-label');
+            if (appState.lastCheckInDate === today) {
+                checkBtn.className = 'px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-bold shadow-sm flex items-center gap-2 self-start sm:self-auto opacity-90';
+                checkLabel.textContent = 'Absen Harian Sudah Diklaim';
+            } else {
+                checkBtn.className = 'px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-2 self-start sm:self-auto';
+                checkLabel.textContent = 'Klaim Absen Harian (+25 XP)';
+            }
+
+            renderPermanentQuestsPanel();
+
+            const dashCoursesEl = document.getElementById('dash-courses-list');
+            if (appState.courses.length === 0) {
+                dashCoursesEl.innerHTML = `<p class="text-xs text-slate-400">Belum ada mata kuliah. Klik "+ Tambah Mata Kuliah Baru".</p>`;
+            } else {
+                dashCoursesEl.innerHTML = appState.courses.slice(0, 5).map(c => {
+                    const modCount = c.tracker.modules.filter(Boolean).length;
+                    return `
+                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 flex items-center justify-between gap-3">
+                            <div class="min-w-0">
+                                <p class="text-xs font-bold text-slate-900 dark:text-white truncate">${c.code} — ${c.name}</p>
+                                <p class="text-[11px] text-slate-500">Semester ${c.semester} • ${c.sks} SKS • Modul ${modCount}/9</p>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${c.grade ? 'bg-brand-100 text-brand-700 dark:bg-brand-950 dark:text-brand-300' : 'bg-slate-200/70 dark:bg-slate-700 text-slate-500'}">
+                                ${c.grade || '-'}
+                            </span>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        // ==================== 2. COURSES MANAGEMENT ====================
+        function renderCoursesSection() {
+            const search = (document.getElementById('course-search-input')?.value || '').toLowerCase();
+            const semFilter = document.getElementById('course-semester-filter')?.value || 'all';
+            const grid = document.getElementById('courses-grid');
+
+            const filtered = appState.courses.filter(c => {
+                const matchText = c.code.toLowerCase().includes(search) || c.name.toLowerCase().includes(search);
+                const matchSem = semFilter === 'all' || String(c.semester) === semFilter;
+                return matchText && matchSem;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full p-8 text-center rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-400">Tidak ada mata kuliah yang cocok dengan filter.</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(c => {
+                const modDone = c.tracker.modules.filter(Boolean).length;
+                const attDone = c.tracker.attendance.filter(Boolean).length;
+                return `
+                    <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between gap-4">
+                        <div>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="px-2.5 py-0.5 rounded-md bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400 text-[11px] font-bold">${c.code} • Smt ${c.semester}</span>
+                                <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800">${c.grade || 'Berjalan'}</span>
+                            </div>
+                            <h3 class="text-base font-display font-bold text-slate-900 dark:text-white mt-2.5">${c.name}</h3>
+                            <p class="text-xs text-slate-500 mt-1">${c.sks} SKS • Modul ${modDone}/9 • Absensi ${attDone}/8</p>
+                        </div>
+                        <div class="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800">
+                            <button type="button" onclick="openCourseModal(null, '${c.id}')" class="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline">Edit</button>
+                            <button type="button" onclick="deleteCourse('${c.id}')" class="text-xs font-semibold text-rose-500 hover:underline">Hapus</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openCourseModal(defaultSem = null, editId = null) {
+            document.getElementById('course-edit-id').value = editId || '';
+            if (editId) {
+                const c = appState.courses.find(item => item.id === editId);
+                if (!c) return;
+                document.getElementById('course-modal-title').textContent = 'Edit Mata Kuliah';
+                document.getElementById('course-code').value = c.code;
+                document.getElementById('course-name').value = c.name;
+                document.getElementById('course-semester').value = c.semester;
+                document.getElementById('course-sks').value = c.sks;
+                document.getElementById('course-grade').value = c.grade || '';
+            } else {
+                document.getElementById('course-modal-title').textContent = 'Tambah Mata Kuliah';
+                document.getElementById('course-code').value = '';
+                document.getElementById('course-name').value = '';
+                document.getElementById('course-semester').value = defaultSem || currentUser.semester || 1;
+                document.getElementById('course-sks').value = 3;
+                document.getElementById('course-grade').value = '';
+            }
+            openModal('course-modal');
+        }
+
+        function saveCourseForm(e) {
+            e.preventDefault();
+            const editId = document.getElementById('course-edit-id').value;
+            const code = document.getElementById('course-code').value.trim().toUpperCase();
+            const name = document.getElementById('course-name').value.trim();
+            const semester = Number(document.getElementById('course-semester').value);
+            const sks = Number(document.getElementById('course-sks').value);
+            const grade = document.getElementById('course-grade').value;
+
+            if (editId) {
+                const idx = appState.courses.findIndex(c => c.id === editId);
+                if (idx !== -1) {
+                    appState.courses[idx] = { ...appState.courses[idx], code, name, semester, sks, grade };
+                }
+                checkPermanentQuestsAndAchievements();
+                saveAppState();
+                showToast('Mata kuliah diperbarui.');
+            } else {
+                appState.courses.push({
+                    id: 'c-' + Date.now(),
+                    code,
+                    name,
+                    semester,
+                    sks,
+                    grade,
+                    tracker: createEmptyTracker()
+                });
+                addXP(20, `Menambah Mata Kuliah ${code}`);
+            }
+
+            closeModal('course-modal');
+            renderCoursesSection();
+            renderDashboard();
+        }
+
+        function deleteCourse(id) {
+            appState.courses = appState.courses.filter(c => c.id !== id);
+            saveAppState();
+            renderCoursesSection();
+            renderDashboard();
+            showToast('Mata kuliah dihapus.');
+        }
+
+        // ==================== 3. KALKULATOR IPK ====================
+        function renderGPASection() {
+            const stats = computeGPAStats();
+            document.getElementById('gpa-page-ipk').textContent = stats.ipk.toFixed(2);
+            document.getElementById('gpa-page-sks').textContent = stats.gradedSks;
+            document.getElementById('gpa-page-predikat').textContent = stats.predikat;
+
+            const tbody = document.getElementById('gpa-table-body');
+            if (appState.courses.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-xs text-slate-400">Belum ada mata kuliah.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = appState.courses.map(c => {
+                const weight = c.grade && GRADE_WEIGHTS[c.grade] !== undefined ? GRADE_WEIGHTS[c.grade] : null;
+                const mutu = weight !== null ? (weight * c.sks).toFixed(2) : '-';
+                const options = ['', 'A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'D', 'E'].map(g =>
+                    `<option value="${g}" ${c.grade === g ? 'selected' : ''}>${g || 'Belum Ada'}</option>`
+                ).join('');
+
+                return `
+                    <tr>
+                        <td class="py-3 px-4 font-bold text-xs">${c.code}</td>
+                        <td class="py-3 px-4 font-medium">${c.name}</td>
+                        <td class="py-3 px-4">Smt ${c.semester}</td>
+                        <td class="py-3 px-4">${c.sks}</td>
+                        <td class="py-3 px-4">
+                            <select onchange="updateCourseGradeInline('${c.id}', this.value)" class="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold">
+                                ${options}
+                            </select>
+                        </td>
+                        <td class="py-3 px-4">${weight !== null ? weight.toFixed(2) : '-'}</td>
+                        <td class="py-3 px-4 font-bold">${mutu}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function updateCourseGradeInline(courseId, newGrade) {
+            const c = appState.courses.find(item => item.id === courseId);
+            if (!c) return;
+            c.grade = newGrade;
+            checkPermanentQuestsAndAchievements();
+            saveAppState();
+            updateGlobalHeaderAndSidebar();
+            renderGPASection();
+        }
+
+        // ==================== 4. BANK SOAL & KUIS ====================
+        function populateCourseDropdowns() {
+            const opts = appState.courses.map(c => `<option value="${c.id}">${c.code} — ${c.name}</option>`).join('');
+            const filterEl = document.getElementById('qbank-course-filter');
+            if (filterEl) filterEl.innerHTML = `<option value="all">Semua Mata Kuliah</option>` + opts;
+            const qManualSel = document.getElementById('q-course-select');
+            if (qManualSel) qManualSel.innerHTML = opts;
+            const qFileSel = document.getElementById('q-file-course-select');
+            if (qFileSel) qFileSel.innerHTML = opts;
+            const quizSetupSel = document.getElementById('quiz-setup-course');
+            if (quizSetupSel) quizSetupSel.innerHTML = `<option value="all">Semua Mata Kuliah (${appState.questions.length} Soal)</option>` + opts;
+        }
+
+        function renderQuestionBank() {
+            populateCourseDropdowns();
+            const filterCourse = document.getElementById('qbank-course-filter').value;
+            const search = document.getElementById('qbank-search-input').value.toLowerCase();
+            const listEl = document.getElementById('qbank-list');
+            const isAdmin = currentUser && currentUser.role === 'admin';
+
+            const filtered = appState.questions.filter(q => {
+                const matchCourse = filterCourse === 'all' || q.courseId === filterCourse;
+                const matchText = q.question.toLowerCase().includes(search);
+                return matchCourse && matchText;
+            });
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `<div class="p-8 text-center rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-400">Belum ada soal pada filter ini.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = filtered.map((q, idx) => {
+                const course = appState.courses.find(c => c.id === q.courseId);
+                return `
+                    <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="px-2.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-[11px] font-bold text-slate-600 dark:text-slate-300">
+                                #${idx + 1} • ${course ? course.code : 'Umum'}
+                            </span>
+                            ${isAdmin ? `<button type="button" onclick="deleteQuestion('${q.id}')" class="text-xs font-semibold text-rose-500 hover:underline">Hapus Soal</button>` : ''}
+                        </div>
+                        <p class="text-sm font-semibold text-slate-900 dark:text-white">${q.question}</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
+                            ${q.options.map((opt, oIdx) => `
+                                <div class="px-3 py-1.5 rounded-lg border ${isAdmin && oIdx === q.correctIndex ? 'border-emerald-400 bg-emerald-50/70 dark:bg-emerald-950/30 font-bold text-emerald-700 dark:text-emerald-300' : 'border-slate-200/70 dark:border-slate-800 text-slate-600 dark:text-slate-300'}">
+                                    ${String.fromCharCode(65 + oIdx)}. ${opt}
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openQuestionModal() {
+            if (!currentUser || currentUser.role !== 'admin') {
+                showToast('Hanya Administrator yang dapat menambah soal.');
+                return;
+            }
+            populateCourseDropdowns();
+            switchQuestionInputMode('manual');
+            openModal('question-modal');
+        }
+
+        function switchQuestionInputMode(mode) {
+            const manualForm = document.getElementById('q-manual-form');
+            const fileForm = document.getElementById('q-file-form');
+            const tabManual = document.getElementById('qinput-tab-manual');
+            const tabFile = document.getElementById('qinput-tab-file');
+
+            if (mode === 'manual') {
+                manualForm.classList.remove('hidden');
+                fileForm.classList.add('hidden');
+                tabManual.className = 'py-2 rounded-lg bg-white dark:bg-slate-700 shadow-sm';
+                tabFile.className = 'py-2 rounded-lg text-slate-500';
+            } else {
+                manualForm.classList.add('hidden');
+                fileForm.classList.remove('hidden');
+                tabFile.className = 'py-2 rounded-lg bg-white dark:bg-slate-700 shadow-sm';
+                tabManual.className = 'py-2 rounded-lg text-slate-500';
+            }
+        }
+
+        function saveManualQuestion(e) {
+            e.preventDefault();
+            appState.questions.push({
+                id: 'q-' + Date.now(),
+                courseId: document.getElementById('q-course-select').value,
+                question: document.getElementById('q-text').value.trim(),
+                options: [
+                    document.getElementById('q-opt-a').value.trim(),
+                    document.getElementById('q-opt-b').value.trim(),
+                    document.getElementById('q-opt-c').value.trim(),
+                    document.getElementById('q-opt-d').value.trim()
+                ],
+                correctIndex: Number(document.getElementById('q-correct-index').value),
+                explanation: document.getElementById('q-explanation').value.trim() || 'Jawaban sesuai materi perkuliahan.'
+            });
+            document.getElementById('q-text').value = '';
+            document.getElementById('q-opt-a').value = '';
+            document.getElementById('q-opt-b').value = '';
+            document.getElementById('q-opt-c').value = '';
+            document.getElementById('q-opt-d').value = '';
+            document.getElementById('q-explanation').value = '';
+
+            addXP(15, 'Menambahkan Soal Baru ke Bank Soal');
+            closeModal('question-modal');
+            renderQuestionBank();
+        }
+
+        function deleteQuestion(id) {
+            appState.questions = appState.questions.filter(q => q.id !== id);
+            saveAppState();
+            renderQuestionBank();
+            showToast('Soal dihapus.');
+        }
+
+        async function handleQuestionFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const previewEl = document.getElementById('q-import-preview');
+            const saveBtn = document.getElementById('q-import-save-btn');
+            previewEl.classList.remove('hidden');
+            previewEl.innerHTML = `<p class="text-slate-500">Membaca dokumen ${file.name}...</p>`;
+
+            try {
+                let rawText = '';
+                const ext = file.name.split('.').pop().toLowerCase();
+                if (ext === 'docx' && window.mammoth) {
+                    const arrayBuffer = await file.arrayBuffer();
+                    const res = await mammoth.extractRawText({ arrayBuffer });
+                    rawText = res.value;
+                } else if (ext === 'pdf' && window.pdfjsLib) {
+                    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+                    const arrayBuffer = await file.arrayBuffer();
+                    const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                    for (let p = 1; p <= pdf.numPages; p++) {
+                        const page = await pdf.getPage(p);
+                        const content = await page.getTextContent();
+                        rawText += content.items.map(i => i.str).join(' ') + '\n';
+                    }
+                } else {
+                    rawText = await file.text();
+                }
+
+                parsedImportedQuestions = parseQuestionsFromPlainText(rawText);
+                if (parsedImportedQuestions.length === 0) {
+                    previewEl.innerHTML = `<p class="text-rose-500 font-semibold">Format soal tidak terdeteksi. Pastikan format nomor (1.), opsi (A-D), dan Jawaban: A.</p>`;
+                    saveBtn.disabled = true;
+                } else {
+                    previewEl.innerHTML = `<p class="font-bold text-emerald-600 mb-2">Berhasil mendeteksi ${parsedImportedQuestions.length} soal:</p>` +
+                        parsedImportedQuestions.map((item, i) => `<div class="p-2 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 mb-1.5"><b>${i + 1}.</b> ${item.question} <span class="text-emerald-600 font-bold">[Kunci: ${String.fromCharCode(65 + item.correctIndex)}]</span></div>`).join('');
+                    saveBtn.disabled = false;
+                }
+            } catch (err) {
+                previewEl.innerHTML = `<p class="text-rose-500">Gagal membaca file: ${err.message}</p>`;
+                saveBtn.disabled = true;
+            }
+        }
+
+        function parseQuestionsFromPlainText(text) {
+            const blocks = text.split(/\n(?=\d+[\.\)]\s)/);
+            const results = [];
+            blocks.forEach(block => {
+                const qMatch = block.match(/^\d+[\.\)]\s*(.+?)(?=\n?[Aa][\.\)])/s);
+                const aMatch = block.match(/[Aa][\.\)]\s*(.+?)(?=\n?[Bb][\.\)])/s);
+                const bMatch = block.match(/[Bb][\.\)]\s*(.+?)(?=\n?[Cc][\.\)])/s);
+                const cMatch = block.match(/[Cc][\.\)]\s*(.+?)(?=\n?[Dd][\.\)])/s);
+                const dMatch = block.match(/[Dd][\.\)]\s*(.+?)(?=\n?(?:Jawaban|Kunci|Pembahasan|$))/is);
+                const ansMatch = block.match(/(?:Jawaban|Kunci)\s*[:\-]?\s*([A-Da-d])/i);
+                const expMatch = block.match(/Pembahasan\s*[:\-]?\s*(.+)$/is);
+
+                if (qMatch && aMatch && bMatch && cMatch && dMatch) {
+                    const letter = ansMatch ? ansMatch[1].toUpperCase() : 'A';
+                    const correctIndex = Math.max(0, ['A', 'B', 'C', 'D'].indexOf(letter));
+                    results.push({
+                        question: qMatch[1].trim(),
+                        options: [aMatch[1].trim(), bMatch[1].trim(), cMatch[1].trim(), dMatch[1].trim()],
+                        correctIndex,
+                        explanation: expMatch ? expMatch[1].trim() : 'Sesuai kunci jawaban dokumen.'
+                    });
+                }
+            });
+            return results;
+        }
+
+        function saveImportedQuestions() {
+            const courseId = document.getElementById('q-file-course-select').value;
+            parsedImportedQuestions.forEach((item, idx) => {
+                appState.questions.push({
+                    id: `q-imp-${Date.now()}-${idx}`,
+                    courseId,
+                    ...item
+                });
+            });
+            const count = parsedImportedQuestions.length;
+            parsedImportedQuestions = [];
+            addXP(count * 10, `Import ${count} Soal dari Dokumen`);
+            closeModal('question-modal');
+            renderQuestionBank();
+        }
+
+        // Quiz Setup & Runner
+        function openQuizSetupModal() {
+            populateCourseDropdowns();
+            openModal('quiz-setup-modal');
+        }
+
+        function startQuizFromSetup() {
+            const courseId = document.getElementById('quiz-setup-course').value;
+            const mode = document.querySelector('input[name="quiz-mode"]:checked').value;
+            const limitVal = document.querySelector('input[name="quiz-limit"]:checked').value;
+
+            let pool = courseId === 'all'
+                ? [...appState.questions]
+                : appState.questions.filter(q => q.courseId === courseId);
+
+            if (pool.length === 0) {
+                showToast('Belum ada soal untuk mata kuliah yang dipilih.');
+                return;
+            }
+
+            pool.sort(() => Math.random() - 0.5);
+            if (limitVal !== 'max') {
+                pool = pool.slice(0, Number(limitVal));
+            }
+
+            quizSession = {
+                mode,
+                questions: pool,
+                currentIndex: 0,
+                answers: Array(pool.length).fill(null),
+                revealed: Array(pool.length).fill(false)
+            };
+
+            closeModal('quiz-setup-modal');
+            openModal('quiz-arena-modal');
+            renderQuizQuestion();
+        }
+
+        function renderQuizQuestion() {
+            const { mode, questions, currentIndex, answers, revealed } = quizSession;
+            const q = questions[currentIndex];
+            const userAns = answers[currentIndex];
+            const isRevealed = revealed[currentIndex];
+
+            document.getElementById('quiz-mode-badge').textContent = mode === 'relaxed' ? 'MODE SANTAI' : 'MODE UJIAN';
+            document.getElementById('quiz-progress-title').textContent = `Soal ${currentIndex + 1} dari ${questions.length}`;
+
+            const bodyEl = document.getElementById('quiz-body-container');
+            bodyEl.innerHTML = `
+                <p class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">${q.question}</p>
+                <div class="space-y-2">
+                    ${q.options.map((opt, idx) => {
+                        let cls = 'border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800';
+                        if (mode === 'relaxed' && isRevealed) {
+                            if (idx === q.correctIndex) cls = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 font-bold';
+                            else if (idx === userAns) cls = 'border-rose-500 bg-rose-50 dark:bg-rose-950/40 text-rose-700';
+                        } else if (userAns === idx) {
+                            cls = 'border-brand-600 bg-brand-50 dark:bg-brand-950/40 font-bold';
+                        }
+                        return `
+                            <button type="button" onclick="selectQuizOption(${idx})" class="w-full text-left p-3.5 rounded-xl border text-xs sm:text-sm transition ${cls}">
+                                <span class="font-bold mr-2">${String.fromCharCode(65 + idx)}.</span> ${opt}
+                            </button>
+                        `;
+                    }).join('')}
+                </div>
+                ${mode === 'relaxed' && isRevealed ? `
+                    <div class="p-3.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 text-xs">
+                        <p class="font-bold text-brand-700 dark:text-brand-300">Pembahasan:</p>
+                        <p class="text-slate-600 dark:text-slate-300 mt-1">${q.explanation}</p>
+                    </div>
+                ` : ''}
+                <div class="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800">
+                    <button type="button" onclick="moveQuizStep(-1)" ${currentIndex === 0 ? 'disabled' : ''} class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold disabled:opacity-40">Sebelumnya</button>
+                    ${currentIndex < questions.length - 1
+                        ? `<button type="button" onclick="moveQuizStep(1)" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-semibold">Soal Berikutnya</button>`
+                        : `<button type="button" onclick="finishQuizSession()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Selesai &amp; Lihat Skor</button>`
+                    }
+                </div>
+            `;
+        }
+
+        function selectQuizOption(idx) {
+            const i = quizSession.currentIndex;
+            if (quizSession.mode === 'relaxed' && quizSession.revealed[i]) return;
+            quizSession.answers[i] = idx;
+            if (quizSession.mode === 'relaxed') quizSession.revealed[i] = true;
+            renderQuizQuestion();
+        }
+
+        function moveQuizStep(delta) {
+            const next = quizSession.currentIndex + delta;
+            if (next >= 0 && next < quizSession.questions.length) {
+                quizSession.currentIndex = next;
+                renderQuizQuestion();
+            }
+        }
+
+        function finishQuizSession() {
+            const { questions, answers } = quizSession;
+            let correct = 0;
+            questions.forEach((q, i) => {
+                if (answers[i] === q.correctIndex) correct++;
+            });
+            const score = Math.round((correct / questions.length) * 100);
+            const earnedXP = Math.max(15, correct * 10);
+
+            document.getElementById('quiz-body-container').innerHTML = `
+                <div class="text-center py-6 space-y-3">
+                    <p class="text-xs font-bold uppercase text-brand-600">Hasil Latihan Selesai</p>
+                    <p class="text-4xl font-display font-extrabold text-slate-900 dark:text-white">${score}</p>
+                    <p class="text-xs text-slate-500">Benar ${correct} dari ${questions.length} soal • Bonus +${earnedXP} XP</p>
+                    <button type="button" onclick="closeModal('quiz-arena-modal')" class="mt-3 px-5 py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold">Selesai</button>
+                </div>
+            `;
+            addXP(earnedXP, `Menyelesaikan Latihan Soal (Skor ${score})`);
+        }
+
+        // ==================== 5. STUDY TRACKER ====================
+        function renderStudyTracker() {
+            const semFilter = document.getElementById('tracker-semester-filter').value;
+            const board = document.getElementById('study-tracker-board');
+
+            const filtered = appState.courses.filter(c => semFilter === 'all' || String(c.semester) === semFilter);
+            if (filtered.length === 0) {
+                board.innerHTML = `<div class="p-8 text-center rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-400">Tidak ada mata kuliah pada semester ini.</div>`;
+                return;
+            }
+
+            board.innerHTML = filtered.map(c => {
+                const modHTML = c.tracker.modules.map((done, idx) => `
+                    <button type="button" onclick="toggleTrackerField('${c.id}', 'modules', ${idx})"
+                        class="px-2.5 py-1.5 rounded-lg text-xs font-bold border transition ${done ? 'bg-brand-600 text-white border-brand-600' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}">
+                        M${idx + 1}
+                    </button>
+                `).join('');
+
+                const attHTML = c.tracker.attendance.map((done, idx) => `
+                    <button type="button" onclick="toggleTrackerField('${c.id}', 'attendance', ${idx})"
+                        class="px-2.5 py-1.5 rounded-lg text-xs font-bold border transition ${done ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}">
+                        S${idx + 1}
+                    </button>
+                `).join('');
+
+                const discHTML = DISCUSSION_SESSIONS.map(s => {
+                    const done = Boolean(c.tracker.discussions[s]);
+                    return `
+                        <button type="button" onclick="toggleTrackerSessionMap('${c.id}', 'discussions', ${s})"
+                            class="px-2.5 py-1.5 rounded-lg text-xs font-bold border transition ${done ? 'bg-sky-600 text-white border-sky-600' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}">
+                            Diskusi ${s}
+                        </button>
+                    `;
+                }).join('');
+
+                const taskHTML = ASSIGNMENT_SESSIONS.map(s => {
+                    const done = Boolean(c.tracker.assignments[s]);
+                    return `
+                        <button type="button" onclick="toggleTrackerSessionMap('${c.id}', 'assignments', ${s})"
+                            class="px-2.5 py-1.5 rounded-lg text-xs font-bold border transition ${done ? 'bg-amber-500 text-white border-amber-500' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}">
+                            Tugas ${s}
+                        </button>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div>
+                                <span class="text-[11px] font-bold text-brand-600 dark:text-brand-400">${c.code} • Semester ${c.semester}</span>
+                                <h3 class="text-base font-display font-bold text-slate-900 dark:text-white">${c.name}</h3>
+                            </div>
+                            <button type="button" onclick="toggleCourseUAS('${c.id}')"
+                                class="px-3 py-1.5 rounded-xl text-xs font-bold border self-start ${c.tracker.uasDone ? 'bg-purple-600 text-white border-purple-600' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">
+                                ${c.tracker.uasDone ? '✓ UAS Selesai' : 'Tandai UAS Selesai'}
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                            <div>
+                                <p class="font-semibold text-slate-500 mb-1.5">Modul BMP (1 – 9)</p>
+                                <div class="flex flex-wrap gap-1.5">${modHTML}</div>
+                            </div>
+                            <div>
+                                <p class="font-semibold text-slate-500 mb-1.5">Absensi Tuton (Sesi 1 – 8)</p>
+                                <div class="flex flex-wrap gap-1.5">${attHTML}</div>
+                            </div>
+                            <div>
+                                <p class="font-semibold text-slate-500 mb-1.5">Diskusi Tuton (Sesi 1, 2, 4, 6, 8)</p>
+                                <div class="flex flex-wrap gap-1.5">${discHTML}</div>
+                            </div>
+                            <div>
+                                <p class="font-semibold text-slate-500 mb-1.5">Tugas Tutorial (Sesi 3, 5, 7)</p>
+                                <div class="flex flex-wrap gap-1.5">${taskHTML}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleTrackerField(courseId, arrayKey, index) {
+            const c = appState.courses.find(item => item.id === courseId);
+            if (!c) return;
+            const nextVal = !c.tracker[arrayKey][index];
+            c.tracker[arrayKey][index] = nextVal;
+            if (nextVal) addXP(5, `${arrayKey === 'modules' ? 'Modul ' + (index + 1) : 'Absensi Sesi ' + (index + 1)} (${c.code})`);
+            else {
+                saveAppState();
+                updateGlobalHeaderAndSidebar();
+            }
+            renderStudyTracker();
+        }
+
+        function toggleTrackerSessionMap(courseId, mapKey, sessionNum) {
+            const c = appState.courses.find(item => item.id === courseId);
+            if (!c) return;
+            const nextVal = !c.tracker[mapKey][sessionNum];
+            c.tracker[mapKey][sessionNum] = nextVal;
+            if (nextVal) addXP(mapKey === 'assignments' ? 15 : 10, `${mapKey === 'assignments' ? 'Tugas' : 'Diskusi'} Sesi ${sessionNum} (${c.code})`);
+            else {
+                saveAppState();
+                updateGlobalHeaderAndSidebar();
+            }
+            renderStudyTracker();
+        }
+
+        function toggleCourseUAS(courseId) {
+            const c = appState.courses.find(item => item.id === courseId);
+            if (!c) return;
+            c.tracker.uasDone = !c.tracker.uasDone;
+            if (c.tracker.uasDone) addXP(30, `Menyelesaikan UAS ${c.code}`);
+            else {
+                saveAppState();
+                updateGlobalHeaderAndSidebar();
+            }
+            renderStudyTracker();
+        }
+
+        // Focus Timer
+        function updateTimerDisplay() {
+            const m = String(Math.floor(timerSecondsLeft / 60)).padStart(2, '0');
+            const s = String(timerSecondsLeft % 60).padStart(2, '0');
+            const el = document.getElementById('focus-timer-display');
+            if (el) el.textContent = `${m}:${s}`;
+        }
+
+        function toggleFocusTimer() {
+            const btn = document.getElementById('focus-timer-btn');
+            if (isTimerRunning) {
+                clearInterval(timerInterval);
+                isTimerRunning = false;
+                btn.textContent = 'Lanjut';
+            } else {
+                isTimerRunning = true;
+                btn.textContent = 'Jeda';
+                timerInterval = setInterval(() => {
+                    timerSecondsLeft--;
+                    updateTimerDisplay();
+                    if (timerSecondsLeft <= 0) {
+                        clearInterval(timerInterval);
+                        isTimerRunning = false;
+                        timerSecondsLeft = 25 * 60;
+                        updateTimerDisplay();
+                        btn.textContent = 'Mulai';
+                        addXP(20, 'Sesi Fokus 25 Menit Selesai');
+                    }
+                }, 1000);
+            }
+        }
+
+        function resetFocusTimer() {
+            clearInterval(timerInterval);
+            isTimerRunning = false;
+            timerSecondsLeft = 25 * 60;
+            updateTimerDisplay();
+            const btn = document.getElementById('focus-timer-btn');
+            if (btn) btn.textContent = 'Mulai';
+        }
+
+        // ==================== 6. ACHIEVEMENT RPG SECTION ====================
+        function getTierBadgeStyle(tier) {
+            switch (tier) {
+                case 'Bronze': return 'bg-orange-100 text-orange-800 border-orange-300 dark:bg-orange-950/60 dark:text-orange-300 dark:border-orange-800';
+                case 'Silver': return 'bg-slate-200 text-slate-800 border-slate-300 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700';
+                case 'Gold': return 'bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-700';
+                case 'Platinum': return 'bg-cyan-100 text-cyan-800 border-cyan-300 dark:bg-cyan-950/60 dark:text-cyan-300 dark:border-cyan-700';
+                default: return 'bg-purple-100 text-purple-800 border-purple-300';
+            }
+        }
+
+        function renderAchievementsSection() {
+            const catalog = getAchievementCatalog();
+            const standardList = catalog.filter(a => !a.isFinal);
+            const finalAch = catalog.find(a => a.isFinal);
+
+            document.getElementById('ach-page-counter').textContent = `${appState.unlockedAchievements.length} / ${catalog.length}`;
+
+            const gridEl = document.getElementById('achievements-grid');
+            gridEl.innerHTML = standardList.map(ach => {
+                const unlocked = appState.unlockedAchievements.includes(ach.id);
+                const prog = Math.min(ach.target, ach.getProgress());
+                const pct = Math.round((prog / ach.target) * 100);
+
+                return `
+                    <div class="p-5 rounded-2xl border transition flex flex-col justify-between gap-4 ${
+                        unlocked
+                            ? 'bg-white dark:bg-slate-900 border-amber-300/90 dark:border-amber-600/60 shadow-md shadow-amber-500/5'
+                            : 'bg-slate-100/70 dark:bg-slate-900/40 border-slate-200/80 dark:border-slate-800 opacity-75'
+                    }">
+                        <div>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="px-2 py-0.5 rounded-md border text-[10px] font-bold uppercase ${getTierBadgeStyle(ach.tier)}">${ach.tier}</span>
+                                <span class="text-xs font-extrabold ${unlocked ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400'}">+${ach.xp} XP</span>
+                            </div>
+                            <div class="w-12 h-12 rounded-2xl mt-3 flex items-center justify-center ${
+                                unlocked
+                                    ? 'bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-md'
+                                    : 'bg-slate-200 dark:bg-slate-800 text-slate-400'
+                            }">
+                                <i data-lucide="${ach.icon}" class="w-6 h-6"></i>
+                            </div>
+                            <h3 class="text-sm font-display font-bold text-slate-900 dark:text-white mt-3">${ach.title}</h3>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">${ach.desc}</p>
+                        </div>
+                        <div>
+                            <div class="flex items-center justify-between text-[10px] font-bold mb-1">
+                                <span class="${unlocked ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500'}">${unlocked ? 'TERBUKA' : 'PROGRES'}</span>
+                                <span>${prog} / ${ach.target}</span>
+                            </div>
+                            <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                                <div class="h-full rounded-full ${unlocked ? 'bg-emerald-500' : 'bg-brand-500'}" style="width: ${pct}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Render Final Mythic Achievement
+            const finalContainer = document.getElementById('final-achievement-container');
+            if (finalAch && finalContainer) {
+                const unlocked = appState.unlockedAchievements.includes(finalAch.id);
+                const prog = Math.min(finalAch.target, finalAch.getProgress());
+                const pct = Math.round((prog / finalAch.target) * 100);
+
+                finalContainer.innerHTML = `
+                    <div class="p-6 sm:p-7 rounded-2xl border-2 ${
+                        unlocked
+                            ? 'bg-gradient-to-r from-amber-500/15 via-purple-500/15 to-indigo-500/15 border-amber-400 shadow-xl'
+                            : 'bg-white dark:bg-slate-900 border-dashed border-slate-300 dark:border-slate-700'
+                    } flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+                        <div class="flex items-start gap-4">
+                            <div class="w-16 h-16 rounded-2xl shrink-0 flex items-center justify-center ${
+                                unlocked
+                                    ? 'bg-gradient-to-br from-amber-400 via-orange-500 to-purple-600 text-white shadow-lg'
+                                    : 'bg-slate-100 dark:bg-slate-800 text-slate-400'
+                            }">
+                                <i data-lucide="crown" class="w-8 h-8"></i>
+                            </div>
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="px-2.5 py-0.5 rounded-full bg-purple-600 text-white text-[10px] font-extrabold uppercase tracking-wider">FINAL ACHIEVEMENT • MYTHIC</span>
+                                    <span class="text-xs font-extrabold text-amber-600 dark:text-amber-400">+${finalAch.xp} XP</span>
+                                </div>
+                                <h3 class="text-lg sm:text-xl font-display font-extrabold text-slate-900 dark:text-white mt-1.5">${finalAch.title}</h3>
+                                <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1">${finalAch.desc}</p>
+                            </div>
+                        </div>
+                        <div class="w-full md:w-64 shrink-0 space-y-1.5">
+                            <div class="flex justify-between text-xs font-bold">
+                                <span>${unlocked ? 'GELAR TERTINGGI DIRAIH!' : 'Semester Tuntas'}</span>
+                                <span>${prog} / 8 Semester</span>
+                            </div>
+                            <div class="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-amber-500 to-purple-600 rounded-full" style="width: ${pct}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // ==================== 7. PROFIL MAHASISWA (TANPA LINI MASA) ====================
+        function renderProfileSection() {
+            const stats = computeGPAStats();
+            const level = Math.floor(appState.xp / 100) + 1;
+            const totalAch = getAchievementCatalog().length;
+            const completedSems = countCompletedSemestersTuton();
+            const initials = currentUser.name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase() || 'KQ';
+
+            document.getElementById('profile-content-card').innerHTML = `
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8 space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-100 dark:border-slate-800">
+                        <div class="flex items-center gap-4">
+                            <div class="w-16 h-16 rounded-2xl bg-brand-600 text-white font-display font-extrabold text-xl flex items-center justify-center shrink-0">
+                                ${initials}
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h2 class="text-xl font-display font-extrabold text-slate-900 dark:text-white">${currentUser.name}</h2>
+                                    <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400">
+                                        ${currentUser.role === 'admin' ? 'Administrator' : 'Mahasiswa Aktif'}
+                                    </span>
+                                </div>
+                                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">NIM: ${currentUser.nim} • Program Studi ${currentUser.major} • Semester ${currentUser.semester}</p>
+                            </div>
+                        </div>
+                        <button type="button" onclick="navigateTo('settings')" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 self-start">
+                            Edit Biodata
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+                            <p class="text-xs text-slate-500">Level &amp; Total XP</p>
+                            <p class="text-lg font-display font-extrabold text-amber-500 mt-1">Level ${level} (${appState.xp} XP)</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+                            <p class="text-xs text-slate-500">IPK &amp; Total SKS</p>
+                            <p class="text-lg font-display font-extrabold text-brand-600 dark:text-brand-400 mt-1">${stats.ipk.toFixed(2)} • ${stats.totalSks} SKS</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+                            <p class="text-xs text-slate-500">Semester Tuton Tuntas</p>
+                            <p class="text-lg font-display font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">${completedSems} / 8 Semester</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+                            <p class="text-xs text-slate-500">Achievement Terbuka</p>
+                            <p class="text-lg font-display font-extrabold text-purple-600 dark:text-purple-400 mt-1">${appState.unlockedAchievements.length} / ${totalAch}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==================== 8. SETTINGS & BACKUP ====================
+        function loadSettingsForm() {
+            if (!currentUser) return;
+            document.getElementById('set-name').value = currentUser.name;
+            document.getElementById('set-nim').value = currentUser.nim;
+            document.getElementById('set-semester').value = currentUser.semester;
+            document.getElementById('set-major').value = currentUser.major;
+        }
+
+        function saveProfileSettings(e) {
+            e.preventDefault();
+            currentUser.name = document.getElementById('set-name').value.trim();
+            currentUser.nim = document.getElementById('set-nim').value.trim();
+            currentUser.semester = Number(document.getElementById('set-semester').value);
+            currentUser.major = document.getElementById('set-major').value.trim();
+            localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(currentUser));
+            updateGlobalHeaderAndSidebar();
+            showToast('Profil mahasiswa berhasil disimpan.');
+        }
+
+        function exportBackupJSON() {
+            const payload = { user: currentUser, state: appState, exportedAt: new Date().toISOString() };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `kampusquest-backup-${getTodayDateString()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function importBackupJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (parsed.state) {
+                        appState = ensureStateDefaults(parsed.state);
+                        saveAppState();
+                        updateGlobalHeaderAndSidebar();
+                        showToast('Cadangan JSON berhasil dipulihkan!');
+                    }
+                } catch (err) {
+                    showToast('File JSON tidak valid.');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function resetToDemoData() {
+            appState = getDefaultSeedData();
+            saveAppState();
+            updateGlobalHeaderAndSidebar();
+            navigateTo('dashboard');
+            showToast('Data berhasil direset ke kondisi awal.');
+        }
+
+        // ==================== MODAL UTILITIES ====================
+        function openModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
+
+        // Close notification dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+            const wrapper = document.getElementById('notification-wrapper');
+            const dropdown = document.getElementById('notification-dropdown');
+            if (wrapper && dropdown && !wrapper.contains(e.target)) {
+                dropdown.classList.add('hidden');
+            }
+        });
+
+        // ==================== INITIALIZATION ====================
+        window.addEventListener('DOMContentLoaded', () => {
+            loadAppState();
+            const savedUserRaw = localStorage.getItem(STORAGE_KEY_USER);
+            if (savedUserRaw) {
+                try {
+                    currentUser = JSON.parse(savedUserRaw);
+                    enterWorkspace();
+                } catch (e) {
+                    localStorage.removeItem(STORAGE_KEY_USER);
+                }
+            }
+            if (window.lucide) lucide.createIcons();
+        });
+    </script>
+</body>
+</html>

@@ -2476,7 +2476,7 @@
         // Focus Timer
         function updateTimerDisplay() {
             const m = String(Math.floor(timerSecondsLeft / 60)).padStart(2, '0');
-            const s = String(timerSecondsLeft % 60)).padStart(2, '0');
+            const s = String(timerSecondsLeft % 60).padStart(2, '0');
             const el = document.getElementById('focus-timer-display');
             if (el) el.textContent = `${m}:${s}`;
         }
